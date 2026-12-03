@@ -1,0 +1,3 @@
+# Ejemplo de corrección del manual: se carga con  axios cargar datos/correccion_ejemplo.txt
+# Cambia la palabra Ozh de "estrella"; la versión anterior queda en el historial con su fecha de cierre.
+LEX|noun|estrella|sorin|ral2|

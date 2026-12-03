@@ -1,0 +1,24 @@
+# Reglas complementarias del analizador del español.
+# Elaboradas por el equipo del proyecto.
+# No corresponden a nuevas señales oficiales de Axios.
+
+# Concordancia de pronombres: persona y número.
+REGLA|es|concordancia.yo|1s
+REGLA|es|concordancia.tu|2s
+REGLA|es|concordancia.usted|3s
+REGLA|es|concordancia.el|3s
+REGLA|es|concordancia.ella|3s
+REGLA|es|concordancia.nosotros|1p
+REGLA|es|concordancia.ustedes|3p
+REGLA|es|concordancia.ellos|3p
+REGLA|es|concordancia.ellas|3p
+
+# Concordancia de sujetos nominales e interrogativos.
+REGLA|es|concordancia.nominal.singular|3s
+REGLA|es|concordancia.nominal.plural|3p
+REGLA|es|concordancia.interrogativo|3s
+
+# Construcción del futuro perifrástico.
+REGLA|es|perifrasis.auxiliar|ir
+REGLA|es|perifrasis.preposicion|a
+REGLA|es|perifrasis.tiempo_auxiliar|presente
