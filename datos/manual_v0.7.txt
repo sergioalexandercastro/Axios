@@ -1,0 +1,333 @@
+# Manual de decodificación v0.7 (Axios). Se carga con:  axios cargar datos/manual_v0.7.txt
+# Formato: DIRECTIVA|campo|campo|...   (las líneas con # son comentarios)
+# Una corrección del manual es el mismo archivo con la fila cambiada: la versión anterior se cierra (hasta) y queda en el historial.
+#
+# LEX|clase|español|kethari|ozh|sentido
+# ---- 3.1 Léxico: pronombres ----
+LEX|pron|yo|an|ʔen|
+LEX|pron|tu|ul|sha|
+LEX|pron|usted|ul|sha|
+LEX|pron|el|ir|oru|
+LEX|pron|ella|ir|oru|
+# anul / anir: el manual no decide (nota 3.5). Dos sentidos; el vigente lo elige la regla es/sentido.nosotros.
+LEX|pron|nosotros|anir|ʔenka|excl
+LEX|pron|nosotros|anul|ʔenka|incl
+LEX|pron|ustedes|ulesh|shavi|
+LEX|pron|ellos|iresh|oruvi|
+LEX|pron|ellas|iresh|oruvi|
+# ---- sustantivos ----
+LEX|noun|planeta|vael|thüm|
+LEX|noun|mundo|vael|thüm|
+LEX|noun|estrella|sorin|ral|
+# teka: suelo y lugares; vael: mundos enteros (nota 3.5)
+LEX|noun|tierra|teka|mak|suelo
+LEX|noun|tierra|vael|thüm|planeta
+LEX|noun|agua|dahl|naʔ|
+LEX|noun|nave|kum|gor|
+LEX|noun|mensaje|ombra|vesh|
+LEX|noun|paz|parn|ilu|
+LEX|noun|ciclo|lun|drüm|
+LEX|noun|ano|sorlun|drümak|
+LEX|noun|luz|zett|osk|
+LEX|noun|criatura|yorr|fen|
+LEX|noun|ser vivo|yorr|fen|
+LEX|noun|hogar|hosk|beth|
+# ---- verbos (infinitivo) ----
+LEX|verb|venir|vin|sur|
+LEX|verb|llegar|vin|sur|
+LEX|verb|enviar|sal|dra|
+LEX|verb|ver|kor|ʔim|
+LEX|verb|querer|thal|lom|
+LEX|verb|ser|mi|ha|
+LEX|verb|estar|mi|ha|
+LEX|verb|hablar|lar|tal|
+LEX|verb|escuchar|rhu|nem|
+LEX|verb|esperar|tep|bo|
+LEX|verb|visitar|dun|kesh|
+# ---- interrogativos ----
+LEX|interr|que|kel|wu|
+LEX|interr|cuando|kom|wem|
+LEX|interr|donde|dor|wor|
+LEX|interr|cuantos|kai|wak|
+LEX|interr|cuantas|kai|wak|
+LEX|interr|cuanto|kai|wak|
+LEX|interr|cuanta|kai|wak|
+LEX|interr|quien|sem|wis|
+
+# ---- 3.2 Números: dígitos de cada lengua. Kethari solo tiene 0-5 => sistema en base 6 (ver bitácora D-04) ----
+NUM|kethari|0|vo
+NUM|kethari|1|ti
+NUM|kethari|2|ra
+NUM|kethari|3|sel
+NUM|kethari|4|mok
+NUM|kethari|5|pai
+NUM|ozh|0|zu
+NUM|ozh|1|ois
+NUM|ozh|2|dav
+NUM|ozh|3|kru
+NUM|ozh|4|fem
+NUM|ozh|5|ulo
+NUM|ozh|6|sab
+NUM|ozh|7|nir
+NUM|ozh|8|tok
+NUM|ozh|9|hev
+
+# ---- 3.3 Gramática de Kethari ----
+# Plantillas de orden. Casillas: S sujeto, O objeto, V verbo, I interrogativo, P partícula final.
+REGLA|kethari|orden.afirmativa|S O V
+REGLA|kethari|orden.pregunta|I S O V P
+REGLA|kethari|sufijo.pasado|ok
+REGLA|kethari|sufijo.futuro|ime
+REGLA|kethari|prefijo.negacion|nu
+REGLA|kethari|sufijo.plural|esh
+REGLA|kethari|particula.pregunta|ka
+REGLA|kethari|numero.base|6
+REGLA|kethari|numero.posicion|antes
+REGLA|kethari|posesion|antes
+
+# ---- 3.4 Gramática de Ozh ----
+# Casillas: T marca de tiempo, N negación, V verbo, P partícula obligatoria, S, O, I (interrogativo al final).
+REGLA|ozh|orden.afirmativa|T N V P S O
+REGLA|ozh|orden.pregunta|T N V P S O I
+REGLA|ozh|marca.pasado|ʔoka
+REGLA|ozh|marca.futuro|venu
+REGLA|ozh|palabra.negacion|ne
+REGLA|ozh|prefijo.pregunta|ʔa
+REGLA|ozh|particulas|zi,mar,tho
+# El manual no dice cuál usar (bitácora D-07). Elegida según las 15 señales: pasado=zi, presente=mar, futuro=tho.
+REGLA|ozh|particula.pasado|zi
+REGLA|ozh|particula.presente|mar
+REGLA|ozh|particula.futuro|tho
+REGLA|ozh|numero.base|10
+REGLA|ozh|numero.posicion|antes
+REGLA|ozh|posesion|despues
+
+# ---- Reglas de interpretación del español (decisiones del equipo, ver bitácora) ----
+REGLA|es|sentido.nosotros|excl
+REGLA|es|sentido.tierra.mayuscula|planeta
+REGLA|es|sentido.tierra.minuscula|suelo
+REGLA|es|omitido.1s|yo
+REGLA|es|omitido.2s|tu
+REGLA|es|omitido.3s|usted
+REGLA|es|omitido.1p|nosotros
+REGLA|es|omitido.3p|ustedes
+REGLA|es|corrector.largo_corto|5
+REGLA|es|corrector.dist_corta|1
+REGLA|es|corrector.dist_larga|2
+REGLA|es|numero.maximo|9999
+# verbos que no llevan objeto: un sintagma nominal pospuesto es su sujeto ("llegaron quince naves")
+REGLA|es|intransitivos|llegar,venir,ser,estar,hablar
+
+# ---- Palabras funcionales del español: FUN|palabra|categoria|valor ----
+FUN|el|art|
+FUN|la|art|
+FUN|los|art|
+FUN|las|art|
+FUN|un|art|
+FUN|una|art|
+FUN|unos|art|
+FUN|unas|art|
+FUN|a|prep|
+FUN|no|neg|
+FUN|y|conj|
+FUN|me|clit|yo
+FUN|te|clit|tu
+FUN|lo|clit|el
+FUN|la|clit|ella
+FUN|los|clit|ellos
+FUN|las|clit|ellas
+FUN|nos|clit|nosotros
+FUN|mi|poss|yo
+FUN|mis|poss|yo
+FUN|tu|poss|tu
+FUN|tus|poss|tu
+FUN|su|poss|ustedes
+FUN|sus|poss|ustedes
+FUN|nuestro|poss|nosotros
+FUN|nuestra|poss|nosotros
+FUN|nuestros|poss|nosotros
+FUN|nuestras|poss|nosotros
+
+# ---- Plural del español: PLURAL|terminación|quita|añade (se prueban en orden) ----
+PLURAL|ces|ces|z
+PLURAL|es|es|
+PLURAL|s|s|
+
+# ---- Números en español (valores) ----
+NUM|es|0|cero
+NUM|es|1|uno
+NUM|es|1|un
+NUM|es|1|una
+NUM|es|2|dos
+NUM|es|3|tres
+NUM|es|4|cuatro
+NUM|es|5|cinco
+NUM|es|6|seis
+NUM|es|7|siete
+NUM|es|8|ocho
+NUM|es|9|nueve
+NUM|es|10|diez
+NUM|es|11|once
+NUM|es|12|doce
+NUM|es|13|trece
+NUM|es|14|catorce
+NUM|es|15|quince
+NUM|es|16|dieciseis
+NUM|es|17|diecisiete
+NUM|es|18|dieciocho
+NUM|es|19|diecinueve
+NUM|es|20|veinte
+NUM|es|21|veintiuno
+NUM|es|21|veintiun
+NUM|es|21|veintiuna
+NUM|es|22|veintidos
+NUM|es|23|veintitres
+NUM|es|24|veinticuatro
+NUM|es|25|veinticinco
+NUM|es|26|veintiseis
+NUM|es|27|veintisiete
+NUM|es|28|veintiocho
+NUM|es|29|veintinueve
+NUM|es|30|treinta
+NUM|es|40|cuarenta
+NUM|es|50|cincuenta
+NUM|es|60|sesenta
+NUM|es|70|setenta
+NUM|es|80|ochenta
+NUM|es|90|noventa
+NUM|es|100|cien
+NUM|es|100|ciento
+NUM|es|200|doscientos
+NUM|es|200|doscientas
+NUM|es|300|trescientos
+NUM|es|300|trescientas
+NUM|es|400|cuatrocientos
+NUM|es|400|cuatrocientas
+NUM|es|500|quinientos
+NUM|es|500|quinientas
+NUM|es|600|seiscientos
+NUM|es|600|seiscientas
+NUM|es|700|setecientos
+NUM|es|700|setecientas
+NUM|es|800|ochocientos
+NUM|es|800|ochocientas
+NUM|es|900|novecientos
+NUM|es|900|novecientas
+NUM|es|1000|mil
+
+# ---- Morfología verbal regular: FIN|terminación|sufijo del infinitivo|tiempo|persona|número|tilde ----
+# presente -ar
+FIN|o|ar|pres|1|s|0
+FIN|as|ar|pres|2|s|0
+FIN|a|ar|pres|3|s|0
+FIN|amos|ar|pres|1|p|0
+FIN|an|ar|pres|3|p|0
+# presente -er
+FIN|o|er|pres|1|s|0
+FIN|es|er|pres|2|s|0
+FIN|e|er|pres|3|s|0
+FIN|emos|er|pres|1|p|0
+FIN|en|er|pres|3|p|0
+# presente -ir
+FIN|o|ir|pres|1|s|0
+FIN|es|ir|pres|2|s|0
+FIN|e|ir|pres|3|s|0
+FIN|imos|ir|pres|1|p|0
+FIN|en|ir|pres|3|p|0
+# pretérito -ar
+FIN|e|ar|pret|1|s|1
+FIN|aste|ar|pret|2|s|0
+FIN|o|ar|pret|3|s|1
+FIN|amos|ar|pret|1|p|0
+FIN|aron|ar|pret|3|p|0
+# pretérito -er / -ir
+FIN|i|er|pret|1|s|1
+FIN|iste|er|pret|2|s|0
+FIN|io|er|pret|3|s|1
+FIN|imos|er|pret|1|p|0
+FIN|ieron|er|pret|3|p|0
+FIN|i|ir|pret|1|s|1
+FIN|iste|ir|pret|2|s|0
+FIN|io|ir|pret|3|s|1
+FIN|ieron|ir|pret|3|p|0
+# futuro simple: la terminación se añade al infinitivo completo (sufijo vacío)
+FIN|e||fut|1|s|0
+FIN|as||fut|2|s|0
+FIN|a||fut|3|s|0
+FIN|emos||fut|1|p|0
+FIN|an||fut|3|p|0
+
+# ---- Formas irregulares: IRR|forma|infinitivo|tiempo|persona|número|tilde ----
+IRR|vengo|venir|pres|1|s|0
+IRR|vienes|venir|pres|2|s|0
+IRR|viene|venir|pres|3|s|0
+IRR|vienen|venir|pres|3|p|0
+IRR|vine|venir|pret|1|s|1
+IRR|viniste|venir|pret|2|s|0
+IRR|vino|venir|pret|3|s|1
+IRR|vinimos|venir|pret|1|p|0
+IRR|vinieron|venir|pret|3|p|0
+IRR|vendre|venir|fut|1|s|0
+IRR|vendras|venir|fut|2|s|0
+IRR|vendra|venir|fut|3|s|0
+IRR|vendremos|venir|fut|1|p|0
+IRR|vendran|venir|fut|3|p|0
+IRR|llegue|llegar|pret|1|s|1
+IRR|veo|ver|pres|1|s|0
+IRR|ves|ver|pres|2|s|0
+IRR|ve|ver|pres|3|s|0
+IRR|vemos|ver|pres|1|p|0
+IRR|ven|ver|pres|3|p|0
+IRR|vi|ver|pret|1|s|1
+IRR|viste|ver|pret|2|s|0
+IRR|vio|ver|pret|3|s|1
+IRR|vimos|ver|pret|1|p|0
+IRR|vieron|ver|pret|3|p|0
+IRR|soy|ser|pres|1|s|0
+IRR|eres|ser|pres|2|s|0
+IRR|es|ser|pres|3|s|0
+IRR|somos|ser|pres|1|p|0
+IRR|son|ser|pres|3|p|0
+IRR|fui|ser|pret|1|s|1
+IRR|fuiste|ser|pret|2|s|0
+IRR|fue|ser|pret|3|s|1
+IRR|fuimos|ser|pret|1|p|0
+IRR|fueron|ser|pret|3|p|0
+IRR|estoy|estar|pres|1|s|0
+IRR|estas|estar|pres|2|s|0
+IRR|esta|estar|pres|3|s|0
+IRR|estamos|estar|pres|1|p|0
+IRR|estan|estar|pres|3|p|0
+IRR|estuve|estar|pret|1|s|0
+IRR|estuviste|estar|pret|2|s|0
+IRR|estuvo|estar|pret|3|s|0
+IRR|estuvimos|estar|pret|1|p|0
+IRR|estuvieron|estar|pret|3|p|0
+IRR|quiero|querer|pres|1|s|0
+IRR|quieres|querer|pres|2|s|0
+IRR|quiere|querer|pres|3|s|0
+IRR|quieren|querer|pres|3|p|0
+IRR|quise|querer|pret|1|s|0
+IRR|quisiste|querer|pret|2|s|0
+IRR|quiso|querer|pret|3|s|0
+IRR|quisimos|querer|pret|1|p|0
+IRR|quisieron|querer|pret|3|p|0
+IRR|querre|querer|fut|1|s|0
+IRR|querras|querer|fut|2|s|0
+IRR|querra|querer|fut|3|s|0
+IRR|querremos|querer|fut|1|p|0
+IRR|querran|querer|fut|3|p|0
+# auxiliar de "ir a + infinitivo" (futuro perifrástico). 'ir' no está en el léxico alienígena.
+IRR|voy|ir|pres|1|s|0
+IRR|vas|ir|pres|2|s|0
+IRR|va|ir|pres|3|s|0
+IRR|vamos|ir|pres|1|p|0
+IRR|van|ir|pres|3|p|0
+
+# Marcadores y determinantes españoles documentados en Axios (rama develop).
+FUN|antes|adv|pasado
+FUN|despues|adv|futuro
+FUN|ya|adv|pasado
+FUN|ningun|detneg|
+FUN|ninguno|detneg|
+FUN|ninguna|detneg|
