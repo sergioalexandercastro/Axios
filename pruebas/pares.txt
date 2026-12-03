@@ -1,0 +1,53 @@
+# pregunta | Kethari esperado | Ozh esperado        ("-" = el sistema debe RETENER la pregunta y explicar por qué)
+¿Cuándo llegan?|kom ulesh vin ka|ʔasur mar shavi wem
+¿Cuándo vendrán ustedes?|kom ulesh vinime ka|venu ʔasur tho shavi wem
+¿Quién envió el mensaje?|sem ombra salok ka|ʔoka ʔadra zi vesh wis
+¿Qué quieren ustedes?|kel ulesh thal ka|ʔalom mar shavi wu
+Queremos paz|anir parn thal|lom mar ʔenka ilu
+¿Ustedes quieren paz?|ulesh parn thal ka|ʔalom mar shavi ilu
+¿Quieren paz?|ulesh parn thal ka|ʔalom mar shavi ilu
+¿Cuántas naves llegaron?|kai kumesh vinok ka|ʔoka ʔasur zi gor wak
+¿Dónde está su planeta?|dor ulesh vael mi ka|ʔaha mar thüm shavi wor
+¿Cuándo van a llegar las naves?|kom kumesh vinime ka|venu ʔasur tho gor wem
+Llegaron quince naves|ra-sel kumesh vinok|ʔoka sur zi ois-ulo gor
+No vimos ninguna nave|anir kum nukorok|ʔoka ne ʔim zi ʔenka gor
+Nosotros no los vimos a ustedes|anir ulesh nukorok|ʔoka ne ʔim zi ʔenka shavi
+Nosotros esperaremos seis ciclos|anir ti-vo lunesh tepime|venu bo tho ʔenka sab drüm
+¿Cuándo llegarán dos mil quince naves?|kom ti-sel-ti-pai-pai kumesh vinime ka|venu ʔasur tho dav-zu-ois-ulo gor wem
+Llegaron 9999 naves|ti-ti-mok-ti-mok-sel kumesh vinok|ʔoka sur zi hev-hev-hev-hev gor
+Llegaron 10000 naves|-|-
+¿Ven nuestro mundo?|ulesh anir vael kor ka|ʔaʔim mar shavi thüm ʔenka
+¿Cuántos ciclos esperarán ustedes?|kai lunesh ulesh tepime ka|venu ʔabo tho shavi drüm wak
+¿A quién escuchan ustedes?|sem ulesh rhu ka|ʔanem mar shavi wis
+¿Quién es usted?|sem ul mi ka|ʔaha mar sha wis
+¿Quiere usted agua?|ul dahl thal ka|ʔalom mar sha naʔ
+¿Quieres agua?|ul dahl thal ka|ʔalom mar sha naʔ
+¿Dónde está la tierra?|dor teka mi ka|ʔaha mar mak wor
+¿Dónde está la Tierra?|dor vael mi ka|ʔaha mar thüm wor
+donde esta la tierra|-|-
+¿Cuando llegan las nabes?|kom kumesh vin ka|ʔasur mar gor wem
+¿Qué quieeren ustedes?|kel ulesh thal ka|ʔalom mar shavi wu
+¿Qué quiren ustedes?|-|-
+¿Cuántas naves llegaron? mil doscientas|-|-
+Llegaron veintiuna naves|sel-sel kumesh vinok|ʔoka sur zi dav-ois gor
+Cuando llegan|kom ulesh vin ka|ʔasur mar shavi wem
+CUANDO VENDRAN USTEDES|kom ulesh vinime ka|venu ʔasur tho shavi wem
+¿Cuándo vendrá la nave?|kom kum vinime ka|venu ʔasur tho gor wem
+¿Qué ven ustedes?|kel ulesh kor ka|ʔaʔim mar shavi wu
+¿Cuándo verán ustedes la luz?|kom ulesh zett korime ka|venu ʔaʔim tho shavi osk wem
+¿Dónde vive su criatura?|-|-
+Quiero agua|an dahl thal|lom mar ʔen naʔ
+Queremos agua y paz|-|-
+¿Escuchan ellos el mensaje?|iresh ombra rhu ka|ʔanem mar oruvi vesh
+¿Hablan ustedes?|ulesh lar ka|ʔatal mar shavi
+Ustedes no hablan|ulesh nular|ne tal mar shavi
+¿Visitarán ustedes su hogar?|ulesh ulesh hosk dunime ka|venu ʔakesh tho shavi beth shavi
+¿Cuántos años esperarán?|kai sorlunesh ulesh tepime ka|venu ʔabo tho shavi drümak wak
+Queremos hablar|-|-
+¿Quién llegó?|sem vinok ka|ʔoka ʔasur zi wis
+Yo no veo|an nukor|ne ʔim mar ʔen
+¿Cuándo llegaron?|kom ulesh vinok ka|ʔoka ʔasur zi shavi wem
+Antes enviamos un mensaje|anir ombra salok|ʔoka dra zi ʔenka vesh
+Ya los escuchamos|anir iresh rhuok|ʔoka nem zi ʔenka oruvi
+Antes ellos visitaron nuestro mundo|iresh anir vael dunok|ʔoka kesh zi oruvi thüm ʔenka
+Después llegarán quince naves|ra-sel kumesh vinime|venu sur tho ois-ulo gor
