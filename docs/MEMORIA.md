@@ -1,15 +1,68 @@
 # Memoria técnica — Proyecto Axios (Zig)
 
 ## 1. Arquitectura
-```
- texto ─► [1 Normalizador] ─► [2 AFD léxico] ─► [3 Corrector] ─► [4 Morfología] ─► [5 Parser] ─► [6 IR]
-                                                                                                │
-   BD SQLite ◄── registro (preguntas, correcciones, traducciones) ◄── [8 Validador] ◄── [7 Generadores K/O]
-   (léxico, reglas, morfología, números, señales)  ───────────── leídas por todas las fases ──────┘
-```
-La pregunta se inserta en la BD **antes** de procesarse (condición 1). Un generador solo escribe palabras que
-encuentra en el léxico (condición 3). Nada sale sin que el validador (analizadores propios de Kethari y Ozh) lo
-relea y obtenga el mismo significado (condición 2).
+
+### 1.1. Estilo arquitectónico
+
+Axios es una aplicación local de línea de comandos, organizada como un monolito modular con un procesamiento lingüístico secuencial por etapas. Los módulos se compilan en un único ejecutable Zig y utilizan SQLite como almacenamiento local. La separación es lógica, no implica servicios independientes, comunicación por red ni despliegues separados.
+
+### 1.2. Diagrama de arquitectura
+
+![Arquitectura lógica de Axios](diagramas/arquitectura.svg)
+
+**Figura 1.** Arquitectura lógica elaborada a partir del código fuente del proyecto. Las flechas continuas representan el flujo principal o el acceso a persistencia; las discontinuas representan dependencias de conocimiento, realimentación o colaboración auxiliar. El diagrama sintetiza las responsabilidades y no pretende representar cada llamada de función.
+
+### 1.3. Componentes y responsabilidades
+
+| Componente | Archivo | Responsabilidad |
+|---|---|---|
+| Interfaz CLI | `main.zig` | Interpretar comandos, abrir la base de datos, invocar operaciones y presentar resultados. |
+| Coordinación | `traductor.zig` | Inicializar `Sistema`, registrar la pregunta original, ejecutar las fases, persistir resultados y controlar transacciones. |
+| Normalizador | `norm.zig` | Preparar el texto y reconocer cantidades en letras, conservando metadatos. |
+| Analizador léxico | `lexer.zig` | Reconocer tokens mediante un AFD y conservar posiciones. |
+| Corrector | `corrector.zig` | Construir vocabulario y proponer correcciones mediante Levenshtein. |
+| Morfología | `morfo.zig` | Reconocer formas verbales, raíz, persona, número y tiempo. |
+| Analizador sintáctico | `parser.zig` | Clasificar tokens con apoyo de la morfología y aplicar la gramática descendente recursiva. |
+| Representación intermedia | `ir.zig` | Definir estructuras semánticas independientes de las lenguas de salida y representar el árbol. |
+| Generación | `gen.zig` | Construir expresiones en Kethari y Ozh a partir de la IR y del conocimiento disponible. |
+| Validación | `valid.zig` | Reanalizar las expresiones generadas y comprobar su correspondencia con la IR. |
+| Conversión numérica | `numeros.zig` | Convertir cantidades hacia y desde las lenguas de salida. |
+| Contexto | `ctx.zig` | Cargar conocimiento léxico y gramatical de una revisión, proporcionando consultas a las fases. |
+| Carga | `carga.zig` | Incorporar archivos de conocimiento y gestionar sus actualizaciones. |
+| Persistencia | `db.zig`, `esquema.sql` | Gestionar SQLite, consultas, transacciones, revisiones y registros históricos. |
+| Soporte transversal | `util.zig` | Proporcionar utilidades de memoria, texto y entrada/salida. |
+| Construcción y pruebas | `build.zig`, `pruebas.zig` | Configurar compilación, enlace de SQLite y ejecución de pruebas automatizadas. |
+
+### 1.4. Flujo de ejecución
+
+1. La CLI abre SQLite e inicializa el sistema de traducción. `Ctx.cargar` obtiene el conocimiento de la revisión vigente y se construye el vocabulario del corrector.
+2. `traductor.traducir` registra la pregunta original y su revisión antes de procesarla, en modo autocommit. Así se conserva la entrada incluso si falla el procesamiento posterior.
+3. El coordinador normaliza, tokeniza y corrige el texto. Si existen cambios, vuelve a procesar cantidades en letras y a tokenizar.
+4. `parser.clasificar` utiliza el análisis morfológico; `parser.parsear` reconoce la estructura sintáctica y produce la IR. La IR conserva el significado sin depender del orden superficial de Kethari u Ozh.
+5. Para cada lengua, `gen.generar` construye una expresión y, cuando la generación es satisfactoria, `valid.validar` la reanaliza de forma independiente y la contrasta con la IR. Ambos módulos utilizan las conversiones numéricas cuando corresponde.
+6. Las correcciones, traducciones y estado final se confirman conjuntamente en una transacción. Ante un error se revierte el procesamiento y se intenta registrar el diagnóstico. Solo se autoriza una pregunta traducida cuando ambas lenguas cuentan con traducciones completas y aprobadas; una salida parcial no equivale a autorización de transmisión.
+7. La CLI presenta el resultado y, según las opciones, la traza o el árbol. Las operaciones de carga y consulta siguen rutas distintas de la traducción.
+
+### 1.5. Justificación de la arquitectura
+
+| Decisión | Justificación | Consecuencia o límite |
+|---|---|---|
+| Monolito modular local | El alcance exige un procesador lingüístico autónomo y una CLI; un ejecutable evita infraestructura distribuida innecesaria. | Los módulos comparten proceso y memoria; no se escalan por separado. |
+| Procesamiento por etapas | Las ocho fases exigidas tienen responsabilidades diferenciadas, facilitando diagnóstico y pruebas específicas. | Existe dependencia del resultado de las fases anteriores; una entrada inválida puede detener el flujo. |
+| IR común | Separa el significado de las reglas de orden y expresión de cada lengua, evitando duplicar el análisis español. | La IR debe representar todas las construcciones admitidas. |
+| Generación y validación separadas | Permite comprobar la salida con un analizador distinto del generador y contrastarla con la intención original. | La validación consume trabajo adicional y comparte el conocimiento disponible; no constituye una garantía lingüística fuera del corpus y reglas admitidos. |
+| Conocimiento externo y versionado | Permite cargar nuevas señales y reglas sin recompilar el motor cuando el formato y las capacidades existentes son suficientes. | Una construcción fuera del alcance del motor puede requerir cambios de código. |
+| SQLite local | Proporciona persistencia relacional y transacciones sin administrar un servidor externo. | La solución no está diseñada como servicio distribuido multiusuario. |
+| Registro inicial separado y transacción posterior | Conserva la pregunta original ante fallos y evita confirmar resultados de procesamiento inconsistentes. | Puede quedar un registro en procesamiento ante una interrupción abrupta, sujeto a recuperación. |
+| Zig y SQLite enlazado | Permite implementar directamente los analizadores y algoritmos, sin bibliotecas externas de NLP ni generadores de parsers. | Requiere gestionar explícitamente estructuras, memoria y errores. |
+
+### 1.6. Relación con las condiciones de Axios
+
+- **Condición 1:** la pregunta original se registra antes de iniciar el procesamiento lingüístico.
+- **Condición 2:** la autorización exige que las dos traducciones sean completas y validadas mediante su reanálisis y comparación con la IR.
+- **Condición 3:** la generación se apoya en el conocimiento léxico y gramatical disponible; cuando faltan equivalencias o reglas necesarias se informa el motivo, sin inventar palabras.
+
+La arquitectura describe una autorización lógica de traducciones; no implementa un mecanismo físico de transmisión de señales. Las secciones posteriores detallan la gramática, los autómatas, el modelo de datos y las pruebas.
 
 ## 2. Gramática del español (BNF) — `src/parser.zig`
 

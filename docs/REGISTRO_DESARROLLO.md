@@ -791,3 +791,13 @@ La integración se organiza mediante las ramas `feature/motor-linguistico` y `fe
 Durante la integración de persistencia e interfaz se verificaron los 31 archivos del proyecto, la compilación con Zig 0.14.1 y la ejecución satisfactoria de las 188 pruebas automatizadas.
 
 El historial original conserva la autoría, las fechas y las modificaciones de las actividades de desarrollo.
+
+## DOC-01 — Arquitectura y justificación
+
+- Fecha de preparación documental: 2026-12-04.
+- Responsable de integración: Sergio Castro.
+- Base: implementación existente, iniciada por Juan Pablo y fortalecida mediante AXF-01 a AXF-12.
+- Cambio: ampliación de la sección 1 de la memoria técnica e incorporación del diagrama SVG de arquitectura, elaborado con asistencia de ChatGPT a partir del código fuente.
+- Motivo: atender la solicitud docente de incluir diagrama, explicación y justificación arquitectónica.
+- Verificación de preparación: contraste estático con los módulos Zig y conservación de las secciones posteriores de la memoria. La comprobación local y el commit quedan pendientes de ejecución por el responsable.
+- Alcance: exclusivamente documental; no se modifican código, datos ni pruebas.
