@@ -1,15 +1,88 @@
 # Memoria técnica — Proyecto Axios (Zig)
 
 ## 1. Arquitectura
-```
- texto ─► [1 Normalizador] ─► [2 AFD léxico] ─► [3 Corrector] ─► [4 Morfología] ─► [5 Parser] ─► [6 IR]
-                                                                                                │
-   BD SQLite ◄── registro (preguntas, correcciones, traducciones) ◄── [8 Validador] ◄── [7 Generadores K/O]
-   (léxico, reglas, morfología, números, señales)  ───────────── leídas por todas las fases ──────┘
-```
-La pregunta se inserta en la BD **antes** de procesarse (condición 1). Un generador solo escribe palabras que
-encuentra en el léxico (condición 3). Nada sale sin que el validador (analizadores propios de Kethari y Ozh) lo
-relea y obtenga el mismo significado (condición 2).
+
+### 1.1. Estilo arquitectónico
+
+Axios es una aplicación local de línea de comandos, organizada como un monolito modular con un procesamiento lingüístico secuencial por etapas. Los módulos se compilan en un único ejecutable Zig y utilizan SQLite como almacenamiento local. La separación es lógica, no implica servicios independientes, comunicación por red ni despliegues separados.
+
+### 1.2. Diagrama de arquitectura
+
+![Arquitectura lógica de Axios](diagramas/arquitectura.svg)
+
+**Figura 1.** Arquitectura lógica elaborada a partir del código fuente del proyecto. Las flechas continuas representan el flujo principal o el acceso a persistencia; las discontinuas representan dependencias de conocimiento, realimentación o colaboración auxiliar. El diagrama sintetiza las responsabilidades y no pretende representar cada llamada de función.
+
+### 1.3. Componentes y responsabilidades
+
+| Componente | Archivo | Responsabilidad |
+|---|---|---|
+| Interfaz CLI | `main.zig` | Interpretar comandos, abrir la base de datos, invocar operaciones y presentar resultados. |
+| Coordinación | `traductor.zig` | Inicializar `Sistema`, registrar la pregunta original, ejecutar las fases, persistir resultados y controlar transacciones. |
+| Normalizador | `norm.zig` | Preparar el texto y reconocer cantidades en letras, conservando metadatos. |
+| Analizador léxico | `lexer.zig` | Reconocer tokens mediante un AFD y conservar posiciones. |
+| Corrector | `corrector.zig` | Construir vocabulario y proponer correcciones mediante Levenshtein. |
+| Morfología | `morfo.zig` | Reconocer formas verbales, raíz, persona, número y tiempo. |
+| Analizador sintáctico | `parser.zig` | Clasificar tokens con apoyo de la morfología y aplicar la gramática descendente recursiva. |
+| Representación intermedia | `ir.zig` | Definir estructuras semánticas independientes de las lenguas de salida y representar el árbol. |
+| Generación | `gen.zig` | Construir expresiones en Kethari y Ozh a partir de la IR y del conocimiento disponible. |
+| Validación | `valid.zig` | Reanalizar las expresiones generadas y comprobar su correspondencia con la IR. |
+| Conversión numérica | `numeros.zig` | Convertir cantidades hacia y desde las lenguas de salida. |
+| Contexto | `ctx.zig` | Cargar conocimiento léxico y gramatical de una revisión, proporcionando consultas a las fases. |
+| Carga | `carga.zig` | Incorporar archivos de conocimiento y gestionar sus actualizaciones. |
+| Persistencia | `db.zig`, `esquema.sql` | Gestionar SQLite, consultas, transacciones, revisiones y registros históricos. |
+| Soporte transversal | `util.zig` | Proporcionar utilidades de memoria, texto y entrada/salida. |
+| Construcción y pruebas | `build.zig`, `pruebas.zig` | Configurar compilación, enlace de SQLite y ejecución de pruebas automatizadas. |
+
+### 1.4. Flujo de ejecución
+
+1. La CLI abre SQLite e inicializa el sistema de traducción. `Ctx.cargar` obtiene el conocimiento de la revisión vigente y se construye el vocabulario del corrector.
+2. `traductor.traducir` registra la pregunta original y su revisión antes de procesarla, en modo autocommit. Así se conserva la entrada incluso si falla el procesamiento posterior.
+3. El coordinador normaliza, tokeniza y corrige el texto. Si existen cambios, vuelve a procesar cantidades en letras y a tokenizar.
+4. `parser.clasificar` utiliza el análisis morfológico; `parser.parsear` reconoce la estructura sintáctica y produce la IR. La IR conserva el significado sin depender del orden superficial de Kethari u Ozh.
+5. Para cada lengua, `gen.generar` construye una expresión y, cuando la generación es satisfactoria, `valid.validar` la reanaliza de forma independiente y la contrasta con la IR. Ambos módulos utilizan las conversiones numéricas cuando corresponde.
+6. Las correcciones, traducciones y estado final se confirman conjuntamente en una transacción. Ante un error se revierte el procesamiento y se intenta registrar el diagnóstico. Solo se autoriza una pregunta traducida cuando ambas lenguas cuentan con traducciones completas y aprobadas; una salida parcial no equivale a autorización de transmisión.
+7. La CLI presenta el resultado y, según las opciones, la traza o el árbol. Las operaciones de carga y consulta siguen rutas distintas de la traducción.
+
+### 1.5. Justificación de la arquitectura
+
+| Decisión | Justificación | Consecuencia o límite |
+|---|---|---|
+| Monolito modular local | El alcance exige un procesador lingüístico autónomo y una CLI; un ejecutable evita infraestructura distribuida innecesaria. | Los módulos comparten proceso y memoria; no se escalan por separado. |
+| Procesamiento por etapas | Las ocho fases exigidas tienen responsabilidades diferenciadas, facilitando diagnóstico y pruebas específicas. | Existe dependencia del resultado de las fases anteriores; una entrada inválida puede detener el flujo. |
+| IR común | Separa el significado de las reglas de orden y expresión de cada lengua, evitando duplicar el análisis español. | La IR debe representar todas las construcciones admitidas. |
+| Generación y validación separadas | Permite comprobar la salida con un analizador distinto del generador y contrastarla con la intención original. | La validación consume trabajo adicional y comparte el conocimiento disponible; no constituye una garantía lingüística fuera del corpus y reglas admitidos. |
+| Conocimiento externo y versionado | Permite cargar nuevas señales y reglas sin recompilar el motor cuando el formato y las capacidades existentes son suficientes. | Una construcción fuera del alcance del motor puede requerir cambios de código. |
+| SQLite local | Proporciona persistencia relacional y transacciones sin administrar un servidor externo. | La solución no está diseñada como servicio distribuido multiusuario. |
+| Registro inicial separado y transacción posterior | Conserva la pregunta original ante fallos y evita confirmar resultados de procesamiento inconsistentes. | Puede quedar un registro en procesamiento ante una interrupción abrupta, sujeto a recuperación. |
+| Zig y SQLite enlazado | Permite implementar directamente los analizadores y algoritmos, sin bibliotecas externas de NLP ni generadores de parsers. | Requiere gestionar explícitamente estructuras, memoria y errores. |
+
+### 1.6. Relación con las condiciones de Axios
+
+- **Condición 1:** la pregunta original se registra antes de iniciar el procesamiento lingüístico.
+- **Condición 2:** la autorización exige que las dos traducciones sean completas y validadas mediante su reanálisis y comparación con la IR.
+- **Condición 3:** la generación se apoya en el conocimiento léxico y gramatical disponible; cuando faltan equivalencias o reglas necesarias se informa el motivo, sin inventar palabras.
+
+La arquitectura describe una autorización lógica de traducciones; no implementa un mecanismo físico de transmisión de señales. Las secciones posteriores detallan la gramática, los autómatas, el modelo de datos y las pruebas.
+
+### 1.7. Diagrama de clases y estructuras
+
+![Diagrama estructural de Axios](diagramas/clases.svg)
+
+**Figura 2.** Diagrama UML adaptado a Zig. Representa las estructuras principales, sus campos seleccionados y operaciones relevantes. Zig no utiliza clases con herencia: los `struct` agrupan datos y pueden declarar funciones; otras operaciones pertenecen al módulo. `parser.Resultado` es una unión etiquetada, no una clase. En el diagrama, `texto` abrevia `[]const u8`, `?` indica un valor opcional y `[]` una colección. Las líneas continuas representan campos o referencias estructurales; las discontinuas representan dependencias de uso o transformación, no herencia ni propiedad de memoria. Las operaciones se muestran sin la firma completa para facilitar la lectura.
+
+| Grupo | Estructuras y relaciones | Responsabilidad |
+|---|---|---|
+| Coordinación | `traductor.Sistema` referencia `Db` y `Ctx` y conserva `Vocab` (alias de `std.StringHashMap(void)`). | Mantener el contexto de ejecución y el vocabulario. `traductor.iniciar` y `traductor.traducir` son funciones del módulo. |
+| Persistencia | `Db` encapsula el puntero SQLite y `prep` devuelve `Stmt`, que encapsula una sentencia preparada. | Consultar, registrar y gestionar transacciones y revisiones. |
+| Conocimiento | `Ctx` contiene colecciones de `Lex`, `Morfo`, `Fun`, `Plural` y `Num`, además de reglas y registros de referencias. | Proporcionar conocimiento vigente o histórico a las fases. |
+| Normalización y léxico | `Norm` conserva texto y metadatos; `lexer.analizar` recibe `Norm` y devuelve tokens `Token`. | Reconocer unidades léxicas sin perder posiciones originales. |
+| Corrección | `corrector.Resultado` contiene `Norm` y una colección de `Cambio`. | Conservar el texto corregido y las modificaciones propuestas. |
+| Morfología y sintaxis | `Tk` conserva posibles `morfo.Analisis`; `parser.P` referencia el contexto y la colección de tokens clasificados. | Aplicar la gramática y resolver las formas verbales. |
+| Representación intermedia | `parser.Resultado` contiene alternativamente `IR` o un diagnóstico; `IR` contiene sujeto y objeto opcionales de tipo `NP` e interrogativo opcional `Interr`. | Representar el significado con independencia de las lenguas de destino. |
+| Generación y validación | `gen.generar` recibe la IR y devuelve `Gen`; `valid.validar` recibe la IR y el texto generado y devuelve `Valid`. | Construir y verificar las expresiones mediante algoritmos separados. |
+| Resultado final | `traductor.Resultado` contiene tokens y exactamente dos campos `Salida`, uno por lengua. Cada salida conserva texto, estado de validación y referencias léxicas y gramaticales. | Presentar y registrar resultados completos, parciales o retenidos, así como errores. |
+
+El diagrama selecciona las estructuras centrales para evitar confundir el diseño con un inventario exhaustivo de tipos auxiliares. Las dependencias funcionales de carga, conversiones numéricas y utilidades se describen en la Figura 1. No se atribuyen métodos a estructuras que únicamente contienen datos. Las relaciones representan el diseño implementado y no una propuesta de refactorización.
 
 ## 2. Gramática del español (BNF) — `src/parser.zig`
 
@@ -193,39 +266,9 @@ El estado inicial es `INICIO`. Los estados `PALABRA` y `NUMERO` representan secu
 
 **Representación gráfica del autómata**
 
-```mermaid
-stateDiagram-v2
-    direction TB
+![Autómata léxico español](diagramas/afd-espanol.svg)
 
-    state "INICIO" as INICIO
-    state "PALABRA" as PALABRA
-    state "NUMERO" as NUMERO
-
-    [*] --> INICIO
-
-    INICIO --> INICIO: Espacio / ignorar
-    INICIO --> INICIO: ? / emitir PREGUNTA
-    INICIO --> INICIO: Otro / emitir ERROR
-
-    INICIO --> PALABRA: Letra / registrar inicio
-    INICIO --> NUMERO: Digito / registrar inicio
-
-    PALABRA --> PALABRA: Letra
-    NUMERO --> NUMERO: Digito
-
-    PALABRA --> INICIO: No letra / emitir y reprocesar
-    NUMERO --> INICIO: No digito / emitir y reprocesar
-
-    note right of PALABRA
-        Reconocimiento de letras ASCII
-    end note
-
-    note right of NUMERO
-        Reconocimiento de digitos decimales
-    end note
-```
-
-*Figura 1. Autómata finito determinista del analizador léxico del español. Elaboración propia a partir de la implementación de `src/lexer.zig`.*
+**Figura 3.** Autómata finito determinista del analizador léxico del español. Elaboración propia a partir de la implementación de `src/lexer.zig`.
 
 Los tokens PREGUNTA y ERROR se emiten mediante acciones desde el estado INICIO, sin constituir estados adicionales. El final de la entrada se procesa como un espacio virtual para cerrar cualquier token pendiente.
 
@@ -279,33 +322,9 @@ El estado inicial es `INICIO`. El estado `PALABRA` permite completar y emitir un
 
 **Representación gráfica del autómata**
 
-```mermaid
-stateDiagram-v2
-    direction TB
+![Autómata léxico alienígena](diagramas/afd-alienigena.svg)
 
-    state "INICIO" as INICIO
-    state "PALABRA" as PALABRA
-    state "GUION" as GUION
-    state "RECHAZO" as RECHAZO
-
-    [*] --> INICIO
-
-    INICIO --> INICIO: Espacio / ignorar
-    INICIO --> PALABRA: Letra / registrar inicio
-    INICIO --> RECHAZO: Otro caracter
-
-    PALABRA --> PALABRA: Letra
-    PALABRA --> GUION: Guion
-    PALABRA --> INICIO: Espacio / emitir palabra
-    PALABRA --> RECHAZO: Otro caracter
-
-    GUION --> PALABRA: Letra
-    GUION --> RECHAZO: No letra
-
-    RECHAZO --> [*]: Devolver diagnostico
-```
-
-*Figura 2. Autómata finito determinista del analizador léxico alienígena. Elaboración propia a partir de la implementación de `src/valid.zig`.*
+**Figura 4.** Autómata finito determinista del analizador léxico alienígena. Elaboración propia a partir de la implementación de `src/valid.zig`.
 
 El elemento RECHAZO representa la terminación del reconocimiento por error y no constituye un estado adicional del enumerado interno del autómata.
 
@@ -376,39 +395,9 @@ Las fases de generación y validación se desarrollan detalladamente en la secci
 
 **Flujo general del procesamiento**
 
-```mermaid
-flowchart TD
-    A["Pregunta en español"] --> B["1. Normalización"]
-    B --> C["2. Análisis léxico"]
-    C --> D["3. Corrección ortográfica"]
-    D --> E["4. Análisis morfológico"]
-    E --> F["5. Análisis sintáctico"]
-    F --> G["6. Representación intermedia"]
+![Fases del procesamiento](diagramas/procesamiento.svg)
 
-    G --> H["7. Generador Kethari"]
-    G --> I["7. Generador Ozh"]
-
-    H --> J["8. Validador Kethari"]
-    I --> K["8. Validador Ozh"]
-
-    J --> L["Evaluación del resultado"]
-    K --> L
-
-    L --> M["Registro y autorización lógica"]
-
-    BD[("SQLite: conocimiento lingüístico")]
-    BD -.-> D
-    BD -.-> E
-    BD -.-> F
-    BD -.-> H
-    BD -.-> I
-    BD -.-> J
-    BD -.-> K
-
-    M --> BD
-```
-
-*Figura 3. Flujo general de las fases del procesamiento lingüístico.*
+**Figura 5.** Flujo general de las fases del procesamiento lingüístico.
 
 El diagrama representa la organización conceptual de las fases. El procesamiento real incluye consultas al conocimiento lingüístico, recuperación de metadatos, diagnósticos y persistencia de información antes y durante la ejecución.
 
@@ -662,29 +651,9 @@ El interrogativo contiene la palabra reconocida y su papel gramatical, que puede
 
 Entrada: Nosotros vimos veintiséis estrellas.
 
-```mermaid
-flowchart TD
-    A["Oración"]
-    A --> B["Tipo: afirmativa"]
-    A --> C["Negación: no"]
-    A --> D["Tiempo: pasado"]
-    A --> E["Verbo: ver"]
-    A --> R["Raíz: v"]
-    A --> P["Persona: primera"]
-    A --> N["Número: plural"]
-    A --> FP["Futuro perifrástico: no"]
-    A --> F["Sujeto: NP"]
-    A --> G["Objeto: NP"]
+![Ejemplo de representación intermedia](diagramas/representacion-intermedia.svg)
 
-    F --> H["Pronombre: nosotros"]
-    F --> S["Sentido: exclusivo"]
-
-    G --> I["Nombre: estrella"]
-    G --> J["Plural: sí"]
-    G --> K["Cantidad: 26"]
-```
-
-*Figura 4. Representación intermedia simplificada de una oración afirmativa.*
+**Figura 6.** Representación intermedia simplificada de una oración afirmativa.
 
 La figura muestra los atributos principales del árbol. Se omiten los campos opcionales que no son necesarios para explicar el ejemplo.
 
@@ -827,22 +796,9 @@ Las convenciones de asignación de papeles interrogativos se describen en la dec
 
 **Flujo de validación**
 
-```mermaid
-flowchart TD
-    A["Traducción generada"] --> B["Análisis léxico"]
-    B --> C{"Tokens válidos"}
-    C -->|No| R["Rechazar y registrar diagnóstico"]
-    C -->|Sí| D["Clasificación lingüística"]
-    D --> E["Reconocimiento de plantilla"]
-    E --> F{"Estructura reconocida"}
-    F -->|No| R
-    F -->|Sí| G["Reconstruir interpretaciones"]
-    G --> H{"Alguna interpretación coincide con la IR"}
-    H -->|No| R
-    H -->|Sí| I["Aprobar traducción de la lengua"]
-```
+![Validación independiente](diagramas/generacion-validacion.svg)
 
-*Figura 5. Procedimiento de validación independiente de una traducción.*
+**Figura 7.** Procedimiento de validación independiente de una traducción.
 
 La aprobación individual de una lengua no equivale a la autorización completa de la pregunta. La autorización requiere resultados válidos en ambas lenguas y un estado persistido consistente.
 
@@ -1083,23 +1039,9 @@ La recuperación es transaccional e idempotente y debe ejecutarse sin otras inst
 
 **Ciclo de procesamiento**
 
-```mermaid
-stateDiagram-v2
-    [*] --> procesando: Registrar pregunta
+![Estados del procesamiento](diagramas/estados.svg)
 
-    procesando --> traducida: Ambas lenguas aprobadas
-    procesando --> parcial: Una lengua aprobada
-    procesando --> retenida: Rechazo lingüístico
-    procesando --> error: Fallo técnico
-    procesando --> error: Recuperación de interrupción
-
-    traducida --> [*]
-    parcial --> [*]
-    retenida --> [*]
-    error --> [*]
-```
-
-*Figura 6. Estados del procesamiento de una pregunta.*
+**Figura 8.** Estados del procesamiento de una pregunta.
 
 #### Autorización lógica
 
@@ -1402,204 +1344,9 @@ Un valor nulo en `validacion_ejecutada` representa información histórica desco
 
 El siguiente diagrama representa las 18 tablas del esquema y las relaciones establecidas mediante claves foráneas.
 
-```mermaid
-erDiagram
-    revisiones {
-        INTEGER id PK
-        TEXT fecha
-        TEXT origen
-        TEXT tipo
-    }
+![Modelo entidad-relación](diagramas/entidad-relacion.svg)
 
-    lexico {
-        INTEGER id PK
-        TEXT clase
-        TEXT es
-        TEXT sentido
-        TEXT kethari
-        TEXT ozh
-        TEXT desde
-        TEXT hasta
-        TEXT origen
-        INTEGER revision_desde FK
-        INTEGER revision_hasta FK
-    }
-
-    reglas {
-        INTEGER id PK
-        TEXT lengua
-        TEXT clave
-        TEXT valor
-        TEXT desde
-        TEXT hasta
-        TEXT origen
-        INTEGER revision_desde FK
-        INTEGER revision_hasta FK
-    }
-
-    es_funcional {
-        TEXT palabra PK
-        TEXT categoria PK
-        TEXT valor
-    }
-
-    morfologia {
-        TEXT tipo
-        TEXT forma
-        TEXT lema
-        TEXT tiempo
-        INTEGER persona
-        TEXT numero
-        INTEGER acento
-    }
-
-    plural_es {
-        TEXT fin
-        TEXT quita
-        TEXT anade
-        INTEGER orden PK
-    }
-
-    numeros {
-        TEXT lengua PK
-        INTEGER valor
-        TEXT palabra PK
-    }
-
-    senales {
-        INTEGER id PK
-        INTEGER dia
-        TEXT voz
-        TEXT transcripcion
-        TEXT salida
-        TEXT origen
-        TEXT cargada
-        INTEGER revision_id FK
-    }
-
-    instantaneas {
-        INTEGER revision_id PK, FK
-    }
-
-    numeros_revision {
-        INTEGER revision_id PK, FK
-        TEXT lengua PK
-        INTEGER valor
-        TEXT palabra PK
-    }
-
-    funcional_revision {
-        INTEGER revision_id PK, FK
-        TEXT palabra PK
-        TEXT categoria PK
-        TEXT valor
-    }
-
-    morfologia_revision {
-        INTEGER revision_id PK, FK
-        TEXT tipo PK
-        TEXT forma PK
-        TEXT lema PK
-        TEXT tiempo PK
-        INTEGER persona PK
-        TEXT numero PK
-        INTEGER acento
-    }
-
-    plural_revision {
-        INTEGER revision_id PK, FK
-        TEXT fin
-        TEXT quita
-        TEXT anade
-        INTEGER orden PK
-    }
-
-    correcciones_lexicas {
-        TEXT lengua PK
-        TEXT palabra PK
-        TEXT anterior PK
-        TEXT nuevo PK
-        INTEGER revision_id FK
-        TEXT origen
-        INTEGER linea
-    }
-
-    preguntas {
-        INTEGER id PK
-        TEXT fecha
-        TEXT original
-        TEXT normalizado
-        TEXT corregido
-        TEXT estado
-        TEXT motivo
-        TEXT arbol
-        INTEGER revision_id FK
-    }
-
-    correcciones {
-        INTEGER id PK
-        INTEGER pregunta_id FK
-        TEXT original
-        TEXT corregida
-        INTEGER distancia
-    }
-
-    traducciones {
-        INTEGER id PK
-        INTEGER pregunta_id FK
-        TEXT lengua
-        TEXT texto
-        INTEGER valida
-        TEXT detalle
-        TEXT lexico_ids
-        TEXT reglas_ids
-        TEXT lexico_generacion_ids
-        TEXT reglas_generacion_ids
-        TEXT lexico_validacion_ids
-        TEXT reglas_validacion_ids
-        INTEGER validacion_ejecutada
-        INTEGER trazabilidad_version
-    }
-
-    evidencias_lexicas {
-        INTEGER id PK
-        INTEGER lexico_id FK
-        INTEGER senal_id FK
-        INTEGER revision_id FK
-        TEXT lengua
-        TEXT tipo
-        TEXT certeza
-        TEXT palabra
-        TEXT significado
-        TEXT origen
-        INTEGER linea
-        TEXT detalle
-    }
-
-    revisiones |o..o{ lexico : inicia_vigencia
-    revisiones |o..o{ lexico : finaliza_vigencia
-    revisiones |o..o{ reglas : inicia_vigencia
-    revisiones |o..o{ reglas : finaliza_vigencia
-
-    revisiones ||--o| instantaneas : identifica
-    revisiones ||--o{ numeros_revision : conserva
-    revisiones ||--o{ funcional_revision : conserva
-    revisiones ||--o{ morfologia_revision : conserva
-    revisiones ||--o{ plural_revision : conserva
-
-    revisiones ||..o{ correcciones_lexicas : incorpora
-    revisiones |o..o{ senales : incorpora
-    revisiones |o..o{ preguntas : contextualiza
-    revisiones |o..o{ evidencias_lexicas : registra
-
-    preguntas ||..o{ correcciones : contiene
-    preguntas ||..o{ traducciones : produce
-
-    lexico ||..o{ evidencias_lexicas : respalda
-    senales |o..o{ evidencias_lexicas : fundamenta
-```
-
-*Figura 7. Diagrama entidad-relación del modelo de datos SQLite.*
+**Figura 9.** Diagrama entidad-relación del modelo de datos SQLite.
 
 Las siglas PK y FK representan claves primarias y claves foráneas, respectivamente.
 
@@ -1806,45 +1553,27 @@ Las limitaciones identificadas delimitan el alcance del sistema y permiten difer
 
 ## 8. Uso de herramientas de inteligencia artificial (declaración)
 
-Durante el desarrollo del proyecto Expediente Axios se utilizaron herramientas de inteligencia artificial como apoyo para el análisis del problema, la implementación, la verificación y la documentación técnica.
+Durante el desarrollo se utilizaron herramientas de inteligencia artificial. Se declara su intervención tanto en consultas como en propuestas y generación de código, pruebas y documentación; no se limita la declaración a consultas conceptuales.
 
-### 8.1. Herramientas utilizadas
+### 8.1. Herramientas y responsables
 
-| Herramienta | Utilización |
-|---|---|
-| Claude (Anthropic) | Apoyo durante el análisis inicial del enunciado, la propuesta de arquitectura y la generación inicial de código y documentación. |
-| ChatGPT (OpenAI) | Revisión de requisitos, análisis del código existente, identificación de problemas, propuesta de modificaciones, diseño de pruebas y actualización de la documentación técnica. |
+| Herramienta | Integrante | Utilización |
+|---|---|---|
+| Claude (Anthropic) | Juan Pablo | Apoyo en la etapa inicial: análisis, arquitectura, código y documentación, según la declaración inicial y la información aportada por el equipo. Participó en las primeras pruebas; su cantidad individual exacta no está confirmada. |
+| ChatGPT (OpenAI) | Sergio Castro | Análisis de requisitos y código, identificación de problemas, propuestas de cambios, diseño de pruebas, procedimientos de verificación, revisión de resultados y generación de documentación y diagramas DOC-01 a DOC-05. |
+| Codex (OpenAI) | Desarrollo inicial y asistencia al desarrollo de Sergio Castro | El historial original identifica el commit inicial `ee3495d` con autor Codex. Se utilizó asistencia de generación y modificación de código y pruebas; el historial no permite atribuir cada fragmento a una herramienta concreta. |
 
-### 8.2. Aplicación durante el desarrollo
+### 8.2. Alcance de la asistencia
 
-La asistencia de inteligencia artificial se utilizó en actividades relacionadas con:
-
-- Análisis de los requisitos del proyecto.
-- Revisión de los componentes implementados.
-- Identificación de inconsistencias lingüísticas y técnicas.
-- Propuesta de modificaciones al código Zig.
-- Diseño de pruebas automatizadas y casos de regresión.
-- Elaboración de procedimientos de verificación de SQLite.
-- Actualización de la gramática BNF y los autómatas.
-- Documentación de decisiones, restricciones y limitaciones.
+La asistencia comprendió propuestas de implementación Zig, gramática, autómatas, representación intermedia, persistencia SQLite, pruebas de regresión y documentación. En la actualización documental se generaron y revisaron diagramas SVG, tablas de decisiones y registros de verificación. No se dispone de un registro completo de cada interacción con las herramientas; no se atribuyen intervenciones individuales que no estén identificadas.
 
 ### 8.3. Verificación de los resultados
 
-Las propuestas obtenidas mediante estas herramientas fueron incorporadas y verificadas en el entorno local de desarrollo mediante Zig 0.14.1.
+Los integrantes revisan las propuestas y ejecutan las comprobaciones en su entorno local. Los resultados históricos de compilación y pruebas se documentan en la sección 9 y en el registro de desarrollo. La actualización DOC-01 a DOC-05 no modifica el código funcional. El 2026-12-04 Sergio Castro ejecutó la regresión documental con Zig 0.14.1: compilación satisfactoria, 188/188 pruebas aprobadas, 52 pares sin fallos y 20000 conversiones numéricas sin fallos. Se verificaron los diez diagramas SVG y sus referencias, así como la ausencia de modificaciones funcionales respecto de origin/develop.
 
-La verificación incluyó compilaciones, pruebas automatizadas, ejecución del traductor, comprobaciones de persistencia y consultas históricas.
+### 8.4. Responsabilidad académica y restricciones
 
-Los resultados de las pruebas corresponden a ejecuciones realizadas sobre el proyecto y no a estimaciones generadas por las herramientas de inteligencia artificial.
-
-Los cambios se registraron mediante Git, conservando la trazabilidad de las actividades realizadas.
-
-### 8.4. Responsabilidad académica
-
-La inteligencia artificial se utilizó como herramienta de asistencia durante el desarrollo.
-
-Cada integrante es responsable de comprender, revisar, verificar y sustentar las funcionalidades, decisiones técnicas y modificaciones correspondientes a su participación.
-
-Las limitaciones identificadas se documentan explícitamente y no se presentan como funcionalidades completamente resueltas cuando las comprobaciones realizadas no permiten demostrarlo.
+El enunciado permite utilizar IA para consultar dudas y exige declarar su uso. Se informa también la asistencia de generación de código y documentación para que el docente pueda valorar su alcance real. Cada integrante es responsable de comprender, revisar y sustentar su trabajo. El ejecutable no utiliza modelos de lenguaje, APIs de IA ni servicios de red para traducir; los algoritmos y el conocimiento local constituyen el motor de ejecución. La asistencia durante el desarrollo no equivale a una dependencia de IA en tiempo de ejecución.
 
 ## 9. Pruebas y resultados de verificación
 
@@ -1898,15 +1627,9 @@ Las pruebas que requieren modificaciones temporales del conocimiento utilizan co
 
 **Evolución de la suite automatizada**
 
-```mermaid
-xychart-beta
-    title "Evolucion de las pruebas automatizadas"
-    x-axis ["AXF-01", "AXF-02", "AXF-03", "AXF-04", "AXF-05", "AXF-06", "AXF-07", "AXF-08", "AXF-09", "AXF-10"]
-    y-axis "Pruebas aprobadas" 0 --> 180
-    line [12, 18, 24, 51, 63, 74, 103, 134, 154, 172]
-```
+![Evolución de pruebas automatizadas](diagramas/evolucion-pruebas.svg)
 
-*Figura 8. Evolución acumulada de las pruebas automatizadas.*
+**Figura 10.** Evolución acumulada de las pruebas automatizadas.
 
 Los detalles de las actividades y sus resultados individuales se conservan en `docs/REGISTRO_DESARROLLO.md`.
 
@@ -2112,3 +1835,27 @@ Tampoco implica que todas las interpretaciones lingüísticas obtenidas a partir
 Las limitaciones del sistema se conservan en las secciones 5.9 y 7.
 
 El manual, los archivos oficiales de señales y el corpus original de regresión permanecieron sin modificaciones durante las actividades de revisión y ampliación de pruebas.
+
+
+### 9.10. Registro consolidado de verificaciones por actividad
+
+La suite inicial contenía 12 pruebas al establecer la línea base. Juan Pablo realizó pruebas iniciales, pero no se ha confirmado si ejecutó seis o doce ni las fechas individuales. Sergio Castro verificó la línea base y las ampliaciones AXF. Las fechas indicadas para AXF-02 a AXF-12 corresponden a las decisiones de la bitácora, no a marcas temporales independientes de cada ejecución. Los resultados son acumulados, no deben sumarse.
+
+| Actividad | Fecha de referencia | Responsable de verificación | Resultado esperado | Resultado registrado | Evidencia (commit original) |
+|---|---|---|---|---|---|
+| AXF-01 | No individualizada | Sergio Castro | Suite sin fallos | 12/12 | `39ee435` |
+| AXF-02 | 2026-11-30 | Sergio Castro | Suite sin fallos | 18/18 | `0a572e1` |
+| AXF-03 | 2026-11-30 | Sergio Castro | Suite sin fallos | 24/24 | `387719f` |
+| AXF-04 | 2026-12-01 | Sergio Castro | Suite sin fallos | 51/51 | `985419f` |
+| AXF-05 | 2026-12-01 | Sergio Castro | Suite sin fallos | 63/63 | `0aebe28` |
+| AXF-06 | 2026-12-01 | Sergio Castro | Suite sin fallos | 74/74 | `1f86df6` |
+| AXF-07 | 2026-12-01 | Sergio Castro | Suite sin fallos | 103/103 | `2af7d08` |
+| AXF-08 | 2026-12-01 | Sergio Castro | Suite sin fallos | 134/134 | `389aca7` |
+| AXF-09 | 2026-12-01 | Sergio Castro | Suite sin fallos | 154/154 | `4281ad9` |
+| AXF-10 | 2026-12-01 | Sergio Castro | Suite sin fallos | 172/172 | `98f8a6f` |
+| AXF-11 | 2026-12-01 | Sergio Castro | Suite sin fallos | 172/172 | `847be3c` |
+| AXF-12 | 2026-12-01 | Sergio Castro | Suite sin fallos | 188/188 | `64354bb` |
+
+| Integración final | 2026-12-03 | Sergio Castro | Compilación y suite sin fallos | 3/3 pasos; 188/188 pruebas | `1ccc34d` (main) |
+
+La [bitácora de decisiones](BITACORA.md#matriz-consolidada-de-decisiones-y-pruebas) relaciona las 33 decisiones originales con sus motivos, fechas, responsables y evidencias. Los resultados anteriores no constituyen una nueva ejecución de pruebas durante DOC-04.
