@@ -1839,7 +1839,7 @@ La suite inicial contenía 12 pruebas al establecer la línea base. Juan Pablo r
 | AXF-10 | 2026-12-01 | Sergio Castro | Suite sin fallos | 172/172 | `98f8a6f` |
 | AXF-11 | 2026-12-01 | Sergio Castro | Suite sin fallos | 172/172 | `847be3c` |
 | AXF-12 | 2026-12-01 | Sergio Castro | Suite sin fallos | 188/188 | `64354bb` |
-
 | Integración final | 2026-12-03 | Sergio Castro | Compilación y suite sin fallos | 3/3 pasos; 188/188 pruebas | `1ccc34d` (main) |
+| DOC-05 - Regresión final | 2026-12-04 | Sergio Castro | Compilación y suite sin fallos | 3/3 pasos; 188/188 pruebas; 52 pares sin fallos; 20.000 conversiones numéricas sin fallos | `31bac66`; REGISTRO_DESARROLLO.md |
 
 La [bitácora de decisiones](BITACORA.md#matriz-consolidada-de-decisiones-y-pruebas) relaciona las 33 decisiones originales con sus motivos, fechas, responsables y evidencias. Los resultados anteriores no constituyen una nueva ejecución de pruebas durante DOC-04.
