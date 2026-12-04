@@ -266,37 +266,9 @@ El estado inicial es `INICIO`. Los estados `PALABRA` y `NUMERO` representan secu
 
 **Representación gráfica del autómata**
 
-```mermaid
-stateDiagram-v2
-    direction TB
+![Autómata léxico español](diagramas/afd-espanol.svg)
 
-    state "INICIO" as INICIO
-    state "PALABRA" as PALABRA
-    state "NUMERO" as NUMERO
-
-    [*] --> INICIO
-
-    INICIO --> INICIO: Espacio / ignorar
-    INICIO --> INICIO: ? / emitir PREGUNTA
-    INICIO --> INICIO: Otro / emitir ERROR
-
-    INICIO --> PALABRA: Letra / registrar inicio
-    INICIO --> NUMERO: Digito / registrar inicio
-
-    PALABRA --> PALABRA: Letra
-    NUMERO --> NUMERO: Digito
-
-    PALABRA --> INICIO: No letra / emitir y reprocesar
-    NUMERO --> INICIO: No digito / emitir y reprocesar
-
-    note right of PALABRA
-        Reconocimiento de letras ASCII
-    end note
-
-    note right of NUMERO
-        Reconocimiento de digitos decimales
-    end note
-```
+**Figura 3.** Autómata léxico español.
 
 *Figura 1. Autómata finito determinista del analizador léxico del español. Elaboración propia a partir de la implementación de `src/lexer.zig`.*
 
@@ -352,31 +324,9 @@ El estado inicial es `INICIO`. El estado `PALABRA` permite completar y emitir un
 
 **Representación gráfica del autómata**
 
-```mermaid
-stateDiagram-v2
-    direction TB
+![Autómata léxico alienígena](diagramas/afd-alienigena.svg)
 
-    state "INICIO" as INICIO
-    state "PALABRA" as PALABRA
-    state "GUION" as GUION
-    state "RECHAZO" as RECHAZO
-
-    [*] --> INICIO
-
-    INICIO --> INICIO: Espacio / ignorar
-    INICIO --> PALABRA: Letra / registrar inicio
-    INICIO --> RECHAZO: Otro caracter
-
-    PALABRA --> PALABRA: Letra
-    PALABRA --> GUION: Guion
-    PALABRA --> INICIO: Espacio / emitir palabra
-    PALABRA --> RECHAZO: Otro caracter
-
-    GUION --> PALABRA: Letra
-    GUION --> RECHAZO: No letra
-
-    RECHAZO --> [*]: Devolver diagnostico
-```
+**Figura 4.** Autómata léxico alienígena.
 
 *Figura 2. Autómata finito determinista del analizador léxico alienígena. Elaboración propia a partir de la implementación de `src/valid.zig`.*
 
@@ -449,37 +399,9 @@ Las fases de generación y validación se desarrollan detalladamente en la secci
 
 **Flujo general del procesamiento**
 
-```mermaid
-flowchart TD
-    A["Pregunta en español"] --> B["1. Normalización"]
-    B --> C["2. Análisis léxico"]
-    C --> D["3. Corrección ortográfica"]
-    D --> E["4. Análisis morfológico"]
-    E --> F["5. Análisis sintáctico"]
-    F --> G["6. Representación intermedia"]
+![Fases del procesamiento](diagramas/procesamiento.svg)
 
-    G --> H["7. Generador Kethari"]
-    G --> I["7. Generador Ozh"]
-
-    H --> J["8. Validador Kethari"]
-    I --> K["8. Validador Ozh"]
-
-    J --> L["Evaluación del resultado"]
-    K --> L
-
-    L --> M["Registro y autorización lógica"]
-
-    BD[("SQLite: conocimiento lingüístico")]
-    BD -.-> D
-    BD -.-> E
-    BD -.-> F
-    BD -.-> H
-    BD -.-> I
-    BD -.-> J
-    BD -.-> K
-
-    M --> BD
-```
+**Figura 5.** Fases del procesamiento.
 
 *Figura 3. Flujo general de las fases del procesamiento lingüístico.*
 
@@ -735,27 +657,9 @@ El interrogativo contiene la palabra reconocida y su papel gramatical, que puede
 
 Entrada: Nosotros vimos veintiséis estrellas.
 
-```mermaid
-flowchart TD
-    A["Oración"]
-    A --> B["Tipo: afirmativa"]
-    A --> C["Negación: no"]
-    A --> D["Tiempo: pasado"]
-    A --> E["Verbo: ver"]
-    A --> R["Raíz: v"]
-    A --> P["Persona: primera"]
-    A --> N["Número: plural"]
-    A --> FP["Futuro perifrástico: no"]
-    A --> F["Sujeto: NP"]
-    A --> G["Objeto: NP"]
+![Ejemplo de representación intermedia](diagramas/representacion-intermedia.svg)
 
-    F --> H["Pronombre: nosotros"]
-    F --> S["Sentido: exclusivo"]
-
-    G --> I["Nombre: estrella"]
-    G --> J["Plural: sí"]
-    G --> K["Cantidad: 26"]
-```
+**Figura 6.** Ejemplo de representación intermedia.
 
 *Figura 4. Representación intermedia simplificada de una oración afirmativa.*
 
@@ -900,20 +804,9 @@ Las convenciones de asignación de papeles interrogativos se describen en la dec
 
 **Flujo de validación**
 
-```mermaid
-flowchart TD
-    A["Traducción generada"] --> B["Análisis léxico"]
-    B --> C{"Tokens válidos"}
-    C -->|No| R["Rechazar y registrar diagnóstico"]
-    C -->|Sí| D["Clasificación lingüística"]
-    D --> E["Reconocimiento de plantilla"]
-    E --> F{"Estructura reconocida"}
-    F -->|No| R
-    F -->|Sí| G["Reconstruir interpretaciones"]
-    G --> H{"Alguna interpretación coincide con la IR"}
-    H -->|No| R
-    H -->|Sí| I["Aprobar traducción de la lengua"]
-```
+![Validación independiente](diagramas/generacion-validacion.svg)
+
+**Figura 7.** Validación independiente.
 
 *Figura 5. Procedimiento de validación independiente de una traducción.*
 
@@ -1156,21 +1049,9 @@ La recuperación es transaccional e idempotente y debe ejecutarse sin otras inst
 
 **Ciclo de procesamiento**
 
-```mermaid
-stateDiagram-v2
-    [*] --> procesando: Registrar pregunta
+![Estados del procesamiento](diagramas/estados.svg)
 
-    procesando --> traducida: Ambas lenguas aprobadas
-    procesando --> parcial: Una lengua aprobada
-    procesando --> retenida: Rechazo lingüístico
-    procesando --> error: Fallo técnico
-    procesando --> error: Recuperación de interrupción
-
-    traducida --> [*]
-    parcial --> [*]
-    retenida --> [*]
-    error --> [*]
-```
+**Figura 8.** Estados del procesamiento.
 
 *Figura 6. Estados del procesamiento de una pregunta.*
 
@@ -1475,202 +1356,9 @@ Un valor nulo en `validacion_ejecutada` representa información histórica desco
 
 El siguiente diagrama representa las 18 tablas del esquema y las relaciones establecidas mediante claves foráneas.
 
-```mermaid
-erDiagram
-    revisiones {
-        INTEGER id PK
-        TEXT fecha
-        TEXT origen
-        TEXT tipo
-    }
+![Modelo entidad-relación](diagramas/entidad-relacion.svg)
 
-    lexico {
-        INTEGER id PK
-        TEXT clase
-        TEXT es
-        TEXT sentido
-        TEXT kethari
-        TEXT ozh
-        TEXT desde
-        TEXT hasta
-        TEXT origen
-        INTEGER revision_desde FK
-        INTEGER revision_hasta FK
-    }
-
-    reglas {
-        INTEGER id PK
-        TEXT lengua
-        TEXT clave
-        TEXT valor
-        TEXT desde
-        TEXT hasta
-        TEXT origen
-        INTEGER revision_desde FK
-        INTEGER revision_hasta FK
-    }
-
-    es_funcional {
-        TEXT palabra PK
-        TEXT categoria PK
-        TEXT valor
-    }
-
-    morfologia {
-        TEXT tipo
-        TEXT forma
-        TEXT lema
-        TEXT tiempo
-        INTEGER persona
-        TEXT numero
-        INTEGER acento
-    }
-
-    plural_es {
-        TEXT fin
-        TEXT quita
-        TEXT anade
-        INTEGER orden PK
-    }
-
-    numeros {
-        TEXT lengua PK
-        INTEGER valor
-        TEXT palabra PK
-    }
-
-    senales {
-        INTEGER id PK
-        INTEGER dia
-        TEXT voz
-        TEXT transcripcion
-        TEXT salida
-        TEXT origen
-        TEXT cargada
-        INTEGER revision_id FK
-    }
-
-    instantaneas {
-        INTEGER revision_id PK, FK
-    }
-
-    numeros_revision {
-        INTEGER revision_id PK, FK
-        TEXT lengua PK
-        INTEGER valor
-        TEXT palabra PK
-    }
-
-    funcional_revision {
-        INTEGER revision_id PK, FK
-        TEXT palabra PK
-        TEXT categoria PK
-        TEXT valor
-    }
-
-    morfologia_revision {
-        INTEGER revision_id PK, FK
-        TEXT tipo PK
-        TEXT forma PK
-        TEXT lema PK
-        TEXT tiempo PK
-        INTEGER persona PK
-        TEXT numero PK
-        INTEGER acento
-    }
-
-    plural_revision {
-        INTEGER revision_id PK, FK
-        TEXT fin
-        TEXT quita
-        TEXT anade
-        INTEGER orden PK
-    }
-
-    correcciones_lexicas {
-        TEXT lengua PK
-        TEXT palabra PK
-        TEXT anterior PK
-        TEXT nuevo PK
-        INTEGER revision_id FK
-        TEXT origen
-        INTEGER linea
-    }
-
-    preguntas {
-        INTEGER id PK
-        TEXT fecha
-        TEXT original
-        TEXT normalizado
-        TEXT corregido
-        TEXT estado
-        TEXT motivo
-        TEXT arbol
-        INTEGER revision_id FK
-    }
-
-    correcciones {
-        INTEGER id PK
-        INTEGER pregunta_id FK
-        TEXT original
-        TEXT corregida
-        INTEGER distancia
-    }
-
-    traducciones {
-        INTEGER id PK
-        INTEGER pregunta_id FK
-        TEXT lengua
-        TEXT texto
-        INTEGER valida
-        TEXT detalle
-        TEXT lexico_ids
-        TEXT reglas_ids
-        TEXT lexico_generacion_ids
-        TEXT reglas_generacion_ids
-        TEXT lexico_validacion_ids
-        TEXT reglas_validacion_ids
-        INTEGER validacion_ejecutada
-        INTEGER trazabilidad_version
-    }
-
-    evidencias_lexicas {
-        INTEGER id PK
-        INTEGER lexico_id FK
-        INTEGER senal_id FK
-        INTEGER revision_id FK
-        TEXT lengua
-        TEXT tipo
-        TEXT certeza
-        TEXT palabra
-        TEXT significado
-        TEXT origen
-        INTEGER linea
-        TEXT detalle
-    }
-
-    revisiones |o..o{ lexico : inicia_vigencia
-    revisiones |o..o{ lexico : finaliza_vigencia
-    revisiones |o..o{ reglas : inicia_vigencia
-    revisiones |o..o{ reglas : finaliza_vigencia
-
-    revisiones ||--o| instantaneas : identifica
-    revisiones ||--o{ numeros_revision : conserva
-    revisiones ||--o{ funcional_revision : conserva
-    revisiones ||--o{ morfologia_revision : conserva
-    revisiones ||--o{ plural_revision : conserva
-
-    revisiones ||..o{ correcciones_lexicas : incorpora
-    revisiones |o..o{ senales : incorpora
-    revisiones |o..o{ preguntas : contextualiza
-    revisiones |o..o{ evidencias_lexicas : registra
-
-    preguntas ||..o{ correcciones : contiene
-    preguntas ||..o{ traducciones : produce
-
-    lexico ||..o{ evidencias_lexicas : respalda
-    senales |o..o{ evidencias_lexicas : fundamenta
-```
+**Figura 9.** Modelo entidad-relación.
 
 *Figura 7. Diagrama entidad-relación del modelo de datos SQLite.*
 
@@ -1971,13 +1659,9 @@ Las pruebas que requieren modificaciones temporales del conocimiento utilizan co
 
 **Evolución de la suite automatizada**
 
-```mermaid
-xychart-beta
-    title "Evolucion de las pruebas automatizadas"
-    x-axis ["AXF-01", "AXF-02", "AXF-03", "AXF-04", "AXF-05", "AXF-06", "AXF-07", "AXF-08", "AXF-09", "AXF-10"]
-    y-axis "Pruebas aprobadas" 0 --> 180
-    line [12, 18, 24, 51, 63, 74, 103, 134, 154, 172]
-```
+![Evolución de pruebas automatizadas](diagramas/evolucion-pruebas.svg)
+
+**Figura 10.** Evolución de pruebas automatizadas.
 
 *Figura 8. Evolución acumulada de las pruebas automatizadas.*
 

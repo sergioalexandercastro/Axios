@@ -808,5 +808,14 @@ El historial original conserva la autoría, las fechas y las modificaciones de l
 - Responsable de integración: Sergio Castro.
 - Cambio: incorporación de la sección 1.7 y del diagrama SVG de estructuras, elaborado con asistencia de ChatGPT a partir de las declaraciones reales de Zig.
 - Motivo: atender el requisito docente de diagrama de clases y explicar las relaciones sin introducir clases inexistentes.
-- Verificación de preparación: contraste de campos, tipos, operaciones y dependencias con el código fuente; comprobación local y commit pendientes.
+- Verificación de preparación: contraste de campos, tipos, operaciones y dependencias con el código fuente; comparación local del código funcional con resultado 0, comprobación de espacios sin errores y commit `28320fc` realizado por Sergio Castro.
+- Alcance: exclusivamente documental.
+
+## DOC-03 — Diagramas técnicos
+
+- Fecha de preparación: 2026-12-04.
+- Responsable de integración: Sergio Castro.
+- Cambio: ocho gráficos SVG en sustitución de los bloques Mermaid de la memoria, con asistencia de ChatGPT.
+- Motivo: facilitar la lectura directa de los diagramas y completar la evolución de pruebas hasta AXF-12.
+- Verificación: generación de SVG y contraste con los diagramas existentes; modelo relacional obtenido del esquema SQL. Validación local y commit pendientes.
 - Alcance: exclusivamente documental.
