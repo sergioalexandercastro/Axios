@@ -799,5 +799,14 @@ El historial original conserva la autoría, las fechas y las modificaciones de l
 - Base: implementación existente, iniciada por Juan Pablo y fortalecida mediante AXF-01 a AXF-12.
 - Cambio: ampliación de la sección 1 de la memoria técnica e incorporación del diagrama SVG de arquitectura, elaborado con asistencia de ChatGPT a partir del código fuente.
 - Motivo: atender la solicitud docente de incluir diagrama, explicación y justificación arquitectónica.
-- Verificación de preparación: contraste estático con los módulos Zig y conservación de las secciones posteriores de la memoria. La comprobación local y el commit quedan pendientes de ejecución por el responsable.
+- Verificación de preparación: contraste estático con los módulos Zig y conservación de las secciones posteriores de la memoria. La comparación local del código funcional devolvió 0 y `git diff --cached --check` no reportó errores; commit `87f6692` realizado por Sergio Castro.
 - Alcance: exclusivamente documental; no se modifican código, datos ni pruebas.
+
+## DOC-02 — Diagrama de clases y relaciones
+
+- Fecha de preparación documental: 2026-12-04.
+- Responsable de integración: Sergio Castro.
+- Cambio: incorporación de la sección 1.7 y del diagrama SVG de estructuras, elaborado con asistencia de ChatGPT a partir de las declaraciones reales de Zig.
+- Motivo: atender el requisito docente de diagrama de clases y explicar las relaciones sin introducir clases inexistentes.
+- Verificación de preparación: contraste de campos, tipos, operaciones y dependencias con el código fuente; comprobación local y commit pendientes.
+- Alcance: exclusivamente documental.

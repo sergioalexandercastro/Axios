@@ -64,6 +64,26 @@ Axios es una aplicación local de línea de comandos, organizada como un monolit
 
 La arquitectura describe una autorización lógica de traducciones; no implementa un mecanismo físico de transmisión de señales. Las secciones posteriores detallan la gramática, los autómatas, el modelo de datos y las pruebas.
 
+### 1.7. Diagrama de clases y estructuras
+
+![Diagrama estructural de Axios](diagramas/clases.svg)
+
+**Figura 2.** Diagrama UML adaptado a Zig. Representa las estructuras principales, sus campos seleccionados y operaciones relevantes. Zig no utiliza clases con herencia: los `struct` agrupan datos y pueden declarar funciones; otras operaciones pertenecen al módulo. `parser.Resultado` es una unión etiquetada, no una clase. En el diagrama, `texto` abrevia `[]const u8`, `?` indica un valor opcional y `[]` una colección. Las líneas continuas representan campos o referencias estructurales; las discontinuas representan dependencias de uso o transformación, no herencia ni propiedad de memoria. Las operaciones se muestran sin la firma completa para facilitar la lectura.
+
+| Grupo | Estructuras y relaciones | Responsabilidad |
+|---|---|---|
+| Coordinación | `traductor.Sistema` referencia `Db` y `Ctx` y conserva `Vocab` (alias de `std.StringHashMap(void)`). | Mantener el contexto de ejecución y el vocabulario. `traductor.iniciar` y `traductor.traducir` son funciones del módulo. |
+| Persistencia | `Db` encapsula el puntero SQLite y `prep` devuelve `Stmt`, que encapsula una sentencia preparada. | Consultar, registrar y gestionar transacciones y revisiones. |
+| Conocimiento | `Ctx` contiene colecciones de `Lex`, `Morfo`, `Fun`, `Plural` y `Num`, además de reglas y registros de referencias. | Proporcionar conocimiento vigente o histórico a las fases. |
+| Normalización y léxico | `Norm` conserva texto y metadatos; `lexer.analizar` recibe `Norm` y devuelve tokens `Token`. | Reconocer unidades léxicas sin perder posiciones originales. |
+| Corrección | `corrector.Resultado` contiene `Norm` y una colección de `Cambio`. | Conservar el texto corregido y las modificaciones propuestas. |
+| Morfología y sintaxis | `Tk` conserva posibles `morfo.Analisis`; `parser.P` referencia el contexto y la colección de tokens clasificados. | Aplicar la gramática y resolver las formas verbales. |
+| Representación intermedia | `parser.Resultado` contiene alternativamente `IR` o un diagnóstico; `IR` contiene sujeto y objeto opcionales de tipo `NP` e interrogativo opcional `Interr`. | Representar el significado con independencia de las lenguas de destino. |
+| Generación y validación | `gen.generar` recibe la IR y devuelve `Gen`; `valid.validar` recibe la IR y el texto generado y devuelve `Valid`. | Construir y verificar las expresiones mediante algoritmos separados. |
+| Resultado final | `traductor.Resultado` contiene tokens y exactamente dos campos `Salida`, uno por lengua. Cada salida conserva texto, estado de validación y referencias léxicas y gramaticales. | Presentar y registrar resultados completos, parciales o retenidos, así como errores. |
+
+El diagrama selecciona las estructuras centrales para evitar confundir el diseño con un inventario exhaustivo de tipos auxiliares. Las dependencias funcionales de carga, conversiones numéricas y utilidades se describen en la Figura 1. No se atribuyen métodos a estructuras que únicamente contienen datos. Las relaciones representan el diseño implementado y no una propuesta de refactorización.
+
 ## 2. Gramática del español (BNF) — `src/parser.zig`
 
 El analizador sintáctico implementa un procedimiento descendente recursivo sobre los tokens clasificados por el analizador léxico y morfológico. La siguiente gramática describe las estructuras sintácticas reconocidas, complementadas por restricciones morfológicas y semánticas.
