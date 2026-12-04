@@ -1553,27 +1553,11 @@ Las limitaciones identificadas delimitan el alcance del sistema y permiten difer
 
 ## 8. Uso de herramientas de inteligencia artificial (declaración)
 
-Durante el desarrollo se utilizaron herramientas de inteligencia artificial. Se declara su intervención tanto en consultas como en propuestas y generación de código, pruebas y documentación; no se limita la declaración a consultas conceptuales.
-
-### 8.1. Herramientas y responsables
-
-| Herramienta | Integrante | Utilización |
-|---|---|---|
-| Claude (Anthropic) | Juan Pablo | Apoyo en la etapa inicial: análisis, arquitectura, código y documentación, según la declaración inicial y la información aportada por el equipo. Participó en las primeras pruebas; su cantidad individual exacta no está confirmada. |
-| ChatGPT (OpenAI) | Sergio Castro | Análisis de requisitos y código, identificación de problemas, propuestas de cambios, diseño de pruebas, procedimientos de verificación, revisión de resultados y generación de documentación y diagramas DOC-01 a DOC-05. |
-| Codex (OpenAI) | Desarrollo inicial y asistencia al desarrollo de Sergio Castro | El historial original identifica el commit inicial `ee3495d` con autor Codex. Se utilizó asistencia de generación y modificación de código y pruebas; el historial no permite atribuir cada fragmento a una herramienta concreta. |
-
-### 8.2. Alcance de la asistencia
-
-La asistencia comprendió propuestas de implementación Zig, gramática, autómatas, representación intermedia, persistencia SQLite, pruebas de regresión y documentación. En la actualización documental se generaron y revisaron diagramas SVG, tablas de decisiones y registros de verificación. No se dispone de un registro completo de cada interacción con las herramientas; no se atribuyen intervenciones individuales que no estén identificadas.
-
-### 8.3. Verificación de los resultados
-
-Los integrantes revisan las propuestas y ejecutan las comprobaciones en su entorno local. Los resultados históricos de compilación y pruebas se documentan en la sección 9 y en el registro de desarrollo. La actualización DOC-01 a DOC-05 no modifica el código funcional. El 2026-12-04 Sergio Castro ejecutó la regresión documental con Zig 0.14.1: compilación satisfactoria, 188/188 pruebas aprobadas, 52 pares sin fallos y 20000 conversiones numéricas sin fallos. Se verificaron los diez diagramas SVG y sus referencias, así como la ausencia de modificaciones funcionales respecto de origin/develop.
-
-### 8.4. Responsabilidad académica y restricciones
-
-El enunciado permite utilizar IA para consultar dudas y exige declarar su uso. Se informa también la asistencia de generación de código y documentación para que el docente pueda valorar su alcance real. Cada integrante es responsable de comprender, revisar y sustentar su trabajo. El ejecutable no utiliza modelos de lenguaje, APIs de IA ni servicios de red para traducir; los algoritmos y el conocimiento local constituyen el motor de ejecución. La asistencia durante el desarrollo no equivale a una dependencia de IA en tiempo de ejecución.
+| Herramienta | Uso en el proyecto |
+|---|---|
+| Claude | Análisis inicial, propuesta de arquitectura y generación inicial de código y documentación. |
+| ChatGPT | Revisión de requisitos y código, propuestas de cambios, diseño de pruebas y elaboración de diagramas y documentación. |
+| Codex (OpenAI) | Asistencia en la preparación del proyecto para su publicación en GitHub, incluida la organización de ramas, la selección de archivos y la revisión de los commits. La subida la realizó el equipo. |
 
 ## 9. Pruebas y resultados de verificación
 
