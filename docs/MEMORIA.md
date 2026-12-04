@@ -1553,45 +1553,27 @@ Las limitaciones identificadas delimitan el alcance del sistema y permiten difer
 
 ## 8. Uso de herramientas de inteligencia artificial (declaración)
 
-Durante el desarrollo del proyecto Expediente Axios se utilizaron herramientas de inteligencia artificial como apoyo para el análisis del problema, la implementación, la verificación y la documentación técnica.
+Durante el desarrollo se utilizaron herramientas de inteligencia artificial. Se declara su intervención tanto en consultas como en propuestas y generación de código, pruebas y documentación; no se limita la declaración a consultas conceptuales.
 
-### 8.1. Herramientas utilizadas
+### 8.1. Herramientas y responsables
 
-| Herramienta | Utilización |
-|---|---|
-| Claude (Anthropic) | Apoyo durante el análisis inicial del enunciado, la propuesta de arquitectura y la generación inicial de código y documentación. |
-| ChatGPT (OpenAI) | Revisión de requisitos, análisis del código existente, identificación de problemas, propuesta de modificaciones, diseño de pruebas y actualización de la documentación técnica. |
+| Herramienta | Integrante | Utilización |
+|---|---|---|
+| Claude (Anthropic) | Juan Pablo | Apoyo en la etapa inicial: análisis, arquitectura, código y documentación, según la declaración inicial y la información aportada por el equipo. Participó en las primeras pruebas; su cantidad individual exacta no está confirmada. |
+| ChatGPT (OpenAI) | Sergio Castro | Análisis de requisitos y código, identificación de problemas, propuestas de cambios, diseño de pruebas, procedimientos de verificación, revisión de resultados y generación de documentación y diagramas DOC-01 a DOC-05. |
+| Codex (OpenAI) | Desarrollo inicial y asistencia al desarrollo de Sergio Castro | El historial original identifica el commit inicial `ee3495d` con autor Codex. Se utilizó asistencia de generación y modificación de código y pruebas; el historial no permite atribuir cada fragmento a una herramienta concreta. |
 
-### 8.2. Aplicación durante el desarrollo
+### 8.2. Alcance de la asistencia
 
-La asistencia de inteligencia artificial se utilizó en actividades relacionadas con:
-
-- Análisis de los requisitos del proyecto.
-- Revisión de los componentes implementados.
-- Identificación de inconsistencias lingüísticas y técnicas.
-- Propuesta de modificaciones al código Zig.
-- Diseño de pruebas automatizadas y casos de regresión.
-- Elaboración de procedimientos de verificación de SQLite.
-- Actualización de la gramática BNF y los autómatas.
-- Documentación de decisiones, restricciones y limitaciones.
+La asistencia comprendió propuestas de implementación Zig, gramática, autómatas, representación intermedia, persistencia SQLite, pruebas de regresión y documentación. En la actualización documental se generaron y revisaron diagramas SVG, tablas de decisiones y registros de verificación. No se dispone de un registro completo de cada interacción con las herramientas; no se atribuyen intervenciones individuales que no estén identificadas.
 
 ### 8.3. Verificación de los resultados
 
-Las propuestas obtenidas mediante estas herramientas fueron incorporadas y verificadas en el entorno local de desarrollo mediante Zig 0.14.1.
+Los integrantes revisan las propuestas y ejecutan las comprobaciones en su entorno local. Los resultados históricos de compilación y pruebas se documentan en la sección 9 y en el registro de desarrollo. La actualización DOC-01 a DOC-05 no modifica el código funcional. El 2026-12-04 Sergio Castro ejecutó la regresión documental con Zig 0.14.1: compilación satisfactoria, 188/188 pruebas aprobadas, 52 pares sin fallos y 20000 conversiones numéricas sin fallos. Se verificaron los diez diagramas SVG y sus referencias, así como la ausencia de modificaciones funcionales respecto de origin/develop.
 
-La verificación incluyó compilaciones, pruebas automatizadas, ejecución del traductor, comprobaciones de persistencia y consultas históricas.
+### 8.4. Responsabilidad académica y restricciones
 
-Los resultados de las pruebas corresponden a ejecuciones realizadas sobre el proyecto y no a estimaciones generadas por las herramientas de inteligencia artificial.
-
-Los cambios se registraron mediante Git, conservando la trazabilidad de las actividades realizadas.
-
-### 8.4. Responsabilidad académica
-
-La inteligencia artificial se utilizó como herramienta de asistencia durante el desarrollo.
-
-Cada integrante es responsable de comprender, revisar, verificar y sustentar las funcionalidades, decisiones técnicas y modificaciones correspondientes a su participación.
-
-Las limitaciones identificadas se documentan explícitamente y no se presentan como funcionalidades completamente resueltas cuando las comprobaciones realizadas no permiten demostrarlo.
+El enunciado permite utilizar IA para consultar dudas y exige declarar su uso. Se informa también la asistencia de generación de código y documentación para que el docente pueda valorar su alcance real. Cada integrante es responsable de comprender, revisar y sustentar su trabajo. El ejecutable no utiliza modelos de lenguaje, APIs de IA ni servicios de red para traducir; los algoritmos y el conocimiento local constituyen el motor de ejecución. La asistencia durante el desarrollo no equivale a una dependencia de IA en tiempo de ejecución.
 
 ## 9. Pruebas y resultados de verificación
 

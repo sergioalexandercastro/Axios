@@ -827,5 +827,14 @@ El historial original conserva la autoría, las fechas y las modificaciones de l
 - Responsable de integración: Sergio Castro.
 - Cambio: matriz de 33 decisiones, registro de verificaciones por actividad, unificación de pies de figura y limpieza de espacios finales del gráfico de pruebas.
 - Motivo: facilitar la trazabilidad exigida por el docente sin atribuir ejecuciones iniciales no identificadas.
-- Verificación: contraste documental con la bitácora y el registro histórico; comprobación local pendiente. No se ejecutaron nuevas pruebas funcionales durante la preparación.
+- Verificación: contraste documental con la bitácora y el registro histórico; comparación con origin/develop y comprobación de espacios con código 0, diez figuras numeradas correctamente y commit `dec9311`. No se ejecutaron nuevas pruebas funcionales durante esta actividad.
+- Alcance: exclusivamente documental.
+
+## DOC-05 — Declaración de IA y revisión documental final
+
+- Fecha de preparación: 2026-12-04.
+- Responsable de integración: Sergio Castro.
+- Cambio: declaración ampliada de Claude, ChatGPT y Codex, índice de documentación y revisión de entregables en README.
+- Motivo: declarar el alcance real de la asistencia y facilitar la revisión docente.
+- Verificación de preparación: revisión de documentos y referencias a los diez diagramas. El 2026-12-04 Sergio Castro verificó los diez SVG y sus referencias, la ausencia de cambios funcionales respecto de origin/develop y la compilación con Zig 0.14.1 (3/3 pasos exitosos). Se ejecutaron 188/188 pruebas satisfactorias, 52 pares sin fallos, 45 traducciones autorizadas, 7 retenidas correctamente y 20000 conversiones numéricas sin fallos. Los códigos de compilación, pruebas y comprobación documental fueron 0. El commit y los pull requests quedan pendientes.
 - Alcance: exclusivamente documental.

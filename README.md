@@ -260,6 +260,7 @@ El flujo de integración utiliza las siguientes ramas:
 
 - `feature/motor-linguistico`: incorporación del motor lingüístico, corpus y memoria técnica.
 - `feature/persistencia-cli`: incorporación de la persistencia, carga del conocimiento, interfaz CLI, pruebas automatizadas y documentación complementaria.
+- `feature/actualizacion-documentacion`: actualización de memoria, diagramas, decisiones y declaración de IA.
 - `develop`: integración de los componentes mediante pull requests y revisión entre integrantes.
 - `release/*`: preparación y validación de la versión de entrega.
 - `main`: publicación de la versión final integrada.
@@ -279,3 +280,18 @@ El detalle de las actividades se encuentra en `docs/REGISTRO_DESARROLLO.md`.
 - [Memoria técnica](docs/MEMORIA.md): arquitectura, gramática BNF, autómatas, procesamiento lingüístico, generación, validación, modelo de datos y resultados.
 - [Bitácora de decisiones](docs/BITACORA.md): decisiones técnicas, convenciones lingüísticas y tratamiento de ambigüedades.
 - [Registro de desarrollo](docs/REGISTRO_DESARROLLO.md): actividades realizadas, modificaciones, responsables y verificaciones.
+
+## Revisión de entregables
+
+| Entregable | Ubicación |
+|---|---|
+| Código fuente y compilación | `src/`, `vendor/`, `build.zig` |
+| Creación y carga de base de datos | `src/esquema.sql`, `src/carga.zig`, `datos/` y comandos de carga de este README |
+| Memoria, arquitectura y justificación | [Memoria técnica](docs/MEMORIA.md), sección 1 |
+| Diagrama de clases y diagramas técnicos | [Diagramas SVG](docs/diagramas/), figuras 1 a 10 de la memoria |
+| Decisiones, motivos, fechas y pruebas | [Bitácora](docs/BITACORA.md) y sección 9 de la memoria |
+| Pruebas automáticas y corpus | `src/pruebas.zig`, `pruebas/` |
+| Declaración de IA | Sección 8 de la memoria |
+| Historial y responsabilidades | [Registro de desarrollo](docs/REGISTRO_DESARROLLO.md) y repositorio original |
+
+La versión inicial se integró mediante release 1.0.0. La actualización documental se propone para release 1.0.1, pendiente de integración y validación. El 2026-12-04 Sergio Castro ejecutó la regresión de la actualización documental: compilación 3/3, pruebas 188/188, 52 pares sin fallos y diez diagramas SVG con referencias válidas. La comparación funcional con origin/develop devolvió código 0. La cantidad individual de pruebas iniciales de Juan Pablo y sus fechas de ejecución no están confirmadas. El historial original debe conservarse para evaluar la distribución temporal del trabajo; la reorganización de ramas no demuestra por sí sola el requisito de tres semanas.
