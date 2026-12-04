@@ -268,9 +268,7 @@ El estado inicial es `INICIO`. Los estados `PALABRA` y `NUMERO` representan secu
 
 ![Autómata léxico español](diagramas/afd-espanol.svg)
 
-**Figura 3.** Autómata léxico español.
-
-*Figura 1. Autómata finito determinista del analizador léxico del español. Elaboración propia a partir de la implementación de `src/lexer.zig`.*
+**Figura 3.** Autómata finito determinista del analizador léxico del español. Elaboración propia a partir de la implementación de `src/lexer.zig`.
 
 Los tokens PREGUNTA y ERROR se emiten mediante acciones desde el estado INICIO, sin constituir estados adicionales. El final de la entrada se procesa como un espacio virtual para cerrar cualquier token pendiente.
 
@@ -326,9 +324,7 @@ El estado inicial es `INICIO`. El estado `PALABRA` permite completar y emitir un
 
 ![Autómata léxico alienígena](diagramas/afd-alienigena.svg)
 
-**Figura 4.** Autómata léxico alienígena.
-
-*Figura 2. Autómata finito determinista del analizador léxico alienígena. Elaboración propia a partir de la implementación de `src/valid.zig`.*
+**Figura 4.** Autómata finito determinista del analizador léxico alienígena. Elaboración propia a partir de la implementación de `src/valid.zig`.
 
 El elemento RECHAZO representa la terminación del reconocimiento por error y no constituye un estado adicional del enumerado interno del autómata.
 
@@ -401,9 +397,7 @@ Las fases de generación y validación se desarrollan detalladamente en la secci
 
 ![Fases del procesamiento](diagramas/procesamiento.svg)
 
-**Figura 5.** Fases del procesamiento.
-
-*Figura 3. Flujo general de las fases del procesamiento lingüístico.*
+**Figura 5.** Flujo general de las fases del procesamiento lingüístico.
 
 El diagrama representa la organización conceptual de las fases. El procesamiento real incluye consultas al conocimiento lingüístico, recuperación de metadatos, diagnósticos y persistencia de información antes y durante la ejecución.
 
@@ -659,9 +653,7 @@ Entrada: Nosotros vimos veintiséis estrellas.
 
 ![Ejemplo de representación intermedia](diagramas/representacion-intermedia.svg)
 
-**Figura 6.** Ejemplo de representación intermedia.
-
-*Figura 4. Representación intermedia simplificada de una oración afirmativa.*
+**Figura 6.** Representación intermedia simplificada de una oración afirmativa.
 
 La figura muestra los atributos principales del árbol. Se omiten los campos opcionales que no son necesarios para explicar el ejemplo.
 
@@ -806,9 +798,7 @@ Las convenciones de asignación de papeles interrogativos se describen en la dec
 
 ![Validación independiente](diagramas/generacion-validacion.svg)
 
-**Figura 7.** Validación independiente.
-
-*Figura 5. Procedimiento de validación independiente de una traducción.*
+**Figura 7.** Procedimiento de validación independiente de una traducción.
 
 La aprobación individual de una lengua no equivale a la autorización completa de la pregunta. La autorización requiere resultados válidos en ambas lenguas y un estado persistido consistente.
 
@@ -1051,9 +1041,7 @@ La recuperación es transaccional e idempotente y debe ejecutarse sin otras inst
 
 ![Estados del procesamiento](diagramas/estados.svg)
 
-**Figura 8.** Estados del procesamiento.
-
-*Figura 6. Estados del procesamiento de una pregunta.*
+**Figura 8.** Estados del procesamiento de una pregunta.
 
 #### Autorización lógica
 
@@ -1358,9 +1346,7 @@ El siguiente diagrama representa las 18 tablas del esquema y las relaciones esta
 
 ![Modelo entidad-relación](diagramas/entidad-relacion.svg)
 
-**Figura 9.** Modelo entidad-relación.
-
-*Figura 7. Diagrama entidad-relación del modelo de datos SQLite.*
+**Figura 9.** Diagrama entidad-relación del modelo de datos SQLite.
 
 Las siglas PK y FK representan claves primarias y claves foráneas, respectivamente.
 
@@ -1661,9 +1647,7 @@ Las pruebas que requieren modificaciones temporales del conocimiento utilizan co
 
 ![Evolución de pruebas automatizadas](diagramas/evolucion-pruebas.svg)
 
-**Figura 10.** Evolución de pruebas automatizadas.
-
-*Figura 8. Evolución acumulada de las pruebas automatizadas.*
+**Figura 10.** Evolución acumulada de las pruebas automatizadas.
 
 Los detalles de las actividades y sus resultados individuales se conservan en `docs/REGISTRO_DESARROLLO.md`.
 
@@ -1869,3 +1853,27 @@ Tampoco implica que todas las interpretaciones lingüísticas obtenidas a partir
 Las limitaciones del sistema se conservan en las secciones 5.9 y 7.
 
 El manual, los archivos oficiales de señales y el corpus original de regresión permanecieron sin modificaciones durante las actividades de revisión y ampliación de pruebas.
+
+
+### 9.10. Registro consolidado de verificaciones por actividad
+
+La suite inicial contenía 12 pruebas al establecer la línea base. Juan Pablo realizó pruebas iniciales, pero no se ha confirmado si ejecutó seis o doce ni las fechas individuales. Sergio Castro verificó la línea base y las ampliaciones AXF. Las fechas indicadas para AXF-02 a AXF-12 corresponden a las decisiones de la bitácora, no a marcas temporales independientes de cada ejecución. Los resultados son acumulados, no deben sumarse.
+
+| Actividad | Fecha de referencia | Responsable de verificación | Resultado esperado | Resultado registrado | Evidencia (commit original) |
+|---|---|---|---|---|---|
+| AXF-01 | No individualizada | Sergio Castro | Suite sin fallos | 12/12 | `39ee435` |
+| AXF-02 | 2026-11-30 | Sergio Castro | Suite sin fallos | 18/18 | `0a572e1` |
+| AXF-03 | 2026-11-30 | Sergio Castro | Suite sin fallos | 24/24 | `387719f` |
+| AXF-04 | 2026-12-01 | Sergio Castro | Suite sin fallos | 51/51 | `985419f` |
+| AXF-05 | 2026-12-01 | Sergio Castro | Suite sin fallos | 63/63 | `0aebe28` |
+| AXF-06 | 2026-12-01 | Sergio Castro | Suite sin fallos | 74/74 | `1f86df6` |
+| AXF-07 | 2026-12-01 | Sergio Castro | Suite sin fallos | 103/103 | `2af7d08` |
+| AXF-08 | 2026-12-01 | Sergio Castro | Suite sin fallos | 134/134 | `389aca7` |
+| AXF-09 | 2026-12-01 | Sergio Castro | Suite sin fallos | 154/154 | `4281ad9` |
+| AXF-10 | 2026-12-01 | Sergio Castro | Suite sin fallos | 172/172 | `98f8a6f` |
+| AXF-11 | 2026-12-01 | Sergio Castro | Suite sin fallos | 172/172 | `847be3c` |
+| AXF-12 | 2026-12-01 | Sergio Castro | Suite sin fallos | 188/188 | `64354bb` |
+
+| Integración final | 2026-12-03 | Sergio Castro | Compilación y suite sin fallos | 3/3 pasos; 188/188 pruebas | `1ccc34d` (main) |
+
+La [bitácora de decisiones](BITACORA.md#matriz-consolidada-de-decisiones-y-pruebas) relaciona las 33 decisiones originales con sus motivos, fechas, responsables y evidencias. Los resultados anteriores no constituyen una nueva ejecución de pruebas durante DOC-04.

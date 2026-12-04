@@ -817,5 +817,15 @@ El historial original conserva la autoría, las fechas y las modificaciones de l
 - Responsable de integración: Sergio Castro.
 - Cambio: ocho gráficos SVG en sustitución de los bloques Mermaid de la memoria, con asistencia de ChatGPT.
 - Motivo: facilitar la lectura directa de los diagramas y completar la evolución de pruebas hasta AXF-12.
-- Verificación: generación de SVG y contraste con los diagramas existentes; modelo relacional obtenido del esquema SQL. Validación local y commit pendientes.
+- Verificación: generación de SVG y contraste con los diagramas existentes; modelo relacional obtenido del esquema SQL. Comparación local del código funcional con resultado 0; diez SVG incorporados en el commit `6955a88`. La comprobación de espacios detectó finales de línea en el gráfico de pruebas, corregidos en DOC-04.
+- Alcance: exclusivamente documental.
+
+
+## DOC-04 — Consolidación de pruebas y decisiones
+
+- Fecha de preparación: 2026-12-04.
+- Responsable de integración: Sergio Castro.
+- Cambio: matriz de 33 decisiones, registro de verificaciones por actividad, unificación de pies de figura y limpieza de espacios finales del gráfico de pruebas.
+- Motivo: facilitar la trazabilidad exigida por el docente sin atribuir ejecuciones iniciales no identificadas.
+- Verificación: contraste documental con la bitácora y el registro histórico; comprobación local pendiente. No se ejecutaron nuevas pruebas funcionales durante la preparación.
 - Alcance: exclusivamente documental.
